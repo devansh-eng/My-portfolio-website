@@ -1,0 +1,2739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Devansh Saha | Software Engineer – Generative AI & LLM Applications</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!-- Three.js r128 -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<style>
+  :root {
+    --bg-dark: #090b12;
+    --text-primary: #f5f7fc;
+    --text-muted: #9aa1b8;
+    --accent: #ff8a3d;
+    --accent-glow: rgba(255, 138, 61, 0.45);
+    --cyan: #00e5ff;
+    --cyan-glow: rgba(0, 229, 255, 0.4);
+    --blue-accent: #0088ff;
+    --panel-bg: rgba(14, 17, 27, 0.72);
+    --panel-border: rgba(255, 255, 255, 0.14);
+    --glass-highlight: rgba(255, 255, 255, 0.07);
+    --font-body: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  
+  html, body {
+    width: 100%;
+    min-height: 100%;
+    background-color: var(--bg-dark);
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    overflow-x: hidden;
+    scroll-behavior: smooth;
+    user-select: none;
+  }
+
+  p, h1, h2, h3, a, span {
+    user-select: text;
+  }
+
+  /* 3D WebGL Canvas */
+  canvas#scene {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    display: block;
+    z-index: 1;
+    cursor: grab;
+  }
+
+  canvas#scene:active {
+    cursor: grabbing;
+  }
+
+  /* Top Progress Bar */
+  #progress-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--cyan), var(--blue-accent));
+    box-shadow: 0 0 12px var(--accent-glow);
+    z-index: 100;
+    width: 0%;
+    transition: width 0.08s linear;
+  }
+
+  /* Floating Navigation Pill */
+  nav#tabs {
+    position: fixed;
+    top: 22px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 90;
+    display: flex;
+    gap: 4px;
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-radius: 999px;
+    padding: 6px;
+    box-shadow: 0 14px 36px rgba(0,0,0,0.5);
+  }
+
+  #tabs a {
+    position: relative;
+    z-index: 2;
+    display: block;
+    padding: 8px 18px;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    border-radius: 999px;
+    text-decoration: none;
+    transition: color 0.3s ease;
+    white-space: nowrap;
+  }
+
+  #tabs a:hover {
+    color: #fff;
+  }
+
+  #tabs a.active {
+    color: #090b12;
+    font-weight: 600;
+  }
+
+  #tab-indicator {
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    height: calc(100% - 12px);
+    background: linear-gradient(135deg, #ffa149, #ff7426);
+    box-shadow: 0 2px 12px rgba(255, 120, 40, 0.45);
+    border-radius: 999px;
+    z-index: 1;
+    transition: transform 0.35s cubic-bezier(0.25, 1, 0.5, 1), width 0.35s cubic-bezier(0.25, 1, 0.5, 1);
+  }
+
+  /* Interactive Floating Action HUD */
+  #interactive-hud {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 90;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 10px;
+  }
+
+  .hud-badge {
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-radius: 12px;
+    padding: 8px 14px;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+  }
+
+  .hud-badge .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--cyan);
+    box-shadow: 0 0 8px var(--cyan);
+    animation: pulseDot 2s infinite ease-in-out;
+  }
+
+  @keyframes pulseDot {
+    0%, 100% { opacity: 0.5; transform: scale(0.9); }
+    50% { opacity: 1; transform: scale(1.15); }
+  }
+
+  .hud-actions {
+    display: flex;
+    gap: 8px;
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-radius: 999px;
+    padding: 6px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+  }
+
+  .hud-btn {
+    border: none;
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    padding: 8px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.25s ease;
+  }
+
+  .hud-btn:hover {
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+    transform: translateY(-2px);
+  }
+
+  .hud-btn.active {
+    background: linear-gradient(135deg, #00d2ff, #0088ff);
+    color: #070913;
+    font-weight: 600;
+    box-shadow: 0 2px 10px rgba(0, 210, 255, 0.4);
+  }
+
+  /* Stage Scroll Containers */
+  #track {
+    position: relative;
+    z-index: 10;
+    pointer-events: none;
+  }
+
+  .stage {
+    height: 130vh;
+    position: relative;
+    display: flex;
+    align-items: center;
+    pointer-events: none;
+  }
+
+  .stage:first-child {
+    height: 105vh;
+  }
+
+  /* Glass Panels */
+  .panel {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    max-width: 460px;
+    padding: 34px 38px;
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-radius: 22px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 var(--glass-highlight);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1), transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .panel.visible {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(-50%) scale(1);
+  }
+
+  .panel-left { left: 7%; }
+  .panel-right { right: 7%; }
+
+  @media (max-width: 860px) {
+    .panel {
+      left: 5% !important;
+      right: 5% !important;
+      max-width: none;
+      padding: 24px 24px;
+      top: 58%;
+    }
+    nav#tabs {
+      top: 14px;
+      padding: 4px;
+      gap: 2px;
+    }
+    #tabs a {
+      padding: 7px 12px;
+      font-size: 0.72rem;
+    }
+    #interactive-hud {
+      bottom: 16px;
+      right: 16px;
+      left: 16px;
+      align-items: center;
+    }
+    .hud-actions {
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+
+  .eyebrow::before {
+    content: '';
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 10px var(--accent);
+  }
+
+  .panel h1 {
+    font-size: 2.45rem;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+    margin-bottom: 14px;
+    background: linear-gradient(180deg, #ffffff 40%, #c8cfe0 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .panel h2 {
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 14px;
+    color: #fff;
+  }
+
+  .panel p {
+    color: var(--text-muted);
+    font-size: 0.96rem;
+    line-height: 1.68;
+    margin-bottom: 14px;
+  }
+
+  /* Buttons */
+  .btn-row {
+    display: flex;
+    gap: 12px;
+    margin-top: 20px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    font-weight: 500;
+    padding: 10px 20px;
+    border-radius: 10px;
+    border: 1px solid var(--panel-border);
+    color: var(--text-primary);
+    text-decoration: none;
+    background: rgba(255, 255, 255, 0.04);
+    transition: all 0.25s ease;
+    cursor: pointer;
+  }
+
+  .btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+  }
+
+  .btn.primary {
+    background: linear-gradient(135deg, #ffa149, #ff7426);
+    color: #090b12;
+    font-weight: 600;
+    border-color: transparent;
+    box-shadow: 0 4px 16px rgba(255, 120, 40, 0.38);
+  }
+
+  .btn.primary:hover {
+    opacity: 0.95;
+    color: #090b12;
+    box-shadow: 0 6px 22px rgba(255, 120, 40, 0.52);
+  }
+
+  /* Tags */
+  .tag-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+  }
+
+  .tag {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: #e2e6f0;
+    border: 1px solid var(--panel-border);
+    background: rgba(255, 255, 255, 0.04);
+    border-radius: 8px;
+    padding: 6px 12px;
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity 0.35s ease, transform 0.35s ease, border-color 0.25s ease;
+  }
+
+  .tag:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .tag.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Projects */
+  .project-mini {
+    border-top: 1px solid var(--panel-border);
+    padding: 14px 0;
+    transition: transform 0.2s ease;
+  }
+
+  .project-mini:first-of-type {
+    border-top: none;
+    padding-top: 0;
+  }
+
+  .project-mini:hover {
+    transform: translateX(4px);
+  }
+
+  .project-mini h3 {
+    font-size: 1.05rem;
+    color: #ffffff;
+    margin-bottom: 4px;
+  }
+
+  .project-mini p {
+    font-size: 0.86rem;
+    color: var(--text-muted);
+    margin-bottom: 0;
+  }
+
+  /* Contact Links */
+  .contact-links {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 14px;
+    font-family: var(--font-mono);
+    font-size: 0.86rem;
+  }
+
+  .contact-links a {
+    color: var(--text-primary);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    width: fit-content;
+    border-bottom: 1px dashed var(--panel-border);
+    padding-bottom: 2px;
+    transition: color 0.2s ease, border-color 0.2s ease;
+  }
+
+  .contact-links a:hover {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+
+  /* Scroll Indicator Hint */
+  .scroll-hint {
+    position: absolute;
+    bottom: 34px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    pointer-events: none;
+    z-index: 20;
+  }
+
+  .scroll-hint .mouse-icon {
+    width: 20px;
+    height: 32px;
+    border: 2px solid var(--text-muted);
+    border-radius: 12px;
+    position: relative;
+  }
+
+  .scroll-hint .mouse-icon::after {
+    content: '';
+    position: absolute;
+    top: 6px;
+    left: 50%;
+    width: 3px;
+    height: 6px;
+    background: var(--accent);
+    border-radius: 2px;
+    transform: translateX(-50%);
+    animation: mouseScroll 1.8s infinite ease-in-out;
+  }
+
+  @keyframes mouseScroll {
+    0% { transform: translate(-50%, 0); opacity: 1; }
+    80% { transform: translate(-50%, 10px); opacity: 0; }
+    100% { transform: translate(-50%, 0); opacity: 0; }
+  }
+
+  .hint-badge {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 5px 12px;
+    font-size: 0.74rem;
+    font-family: var(--font-mono);
+    border-radius: 8px;
+    background: rgba(255, 138, 61, 0.12);
+    border: 1px solid rgba(255, 138, 61, 0.3);
+    color: var(--accent);
+  }
+</style>
+</head>
+<body>
+
+<div id="progress-bar"></div>
+
+<!-- Navigation Tabs -->
+<nav id="tabs" aria-label="Section navigation">
+  <div id="tab-indicator"></div>
+  <a href="#stage-home" data-idx="0" class="active">Home</a>
+  <a href="#stage-about" data-idx="1">About</a>
+  <a href="#stage-skills" data-idx="2">Skills</a>
+  <a href="#stage-projects" data-idx="3">Projects</a>
+  <a href="#stage-contact" data-idx="4">Contact</a>
+</nav>
+
+<!-- 3D Three.js WebGL Rendering Viewport -->
+<canvas id="scene"></canvas>
+
+<!-- Interactive Floating Controls HUD -->
+<div id="interactive-hud">
+  <div class="hud-badge">
+    <span class="dot"></span>
+    <span>3D Free Orbit: Click & Drag canvas to inspect</span>
+  </div>
+  <div class="hud-actions">
+    <button class="hud-btn" id="btn-wave" title="Wave Hello">Wave</button>
+    <button class="hud-btn" id="btn-coffee" title="Take a Coffee Sip">Coffee</button>
+    <button class="hud-btn" id="btn-nitro" title="Turbo Acceleration">Boost</button>
+    <button class="hud-btn" id="btn-theme" title="Toggle Cyberpunk Neon Lighting">Cyberpunk</button>
+  </div>
+</div>
+
+<!-- Scroll Stage Content -->
+<div id="track">
+
+  <!-- STAGE 1: Interactive Face & Eye Tracking -->
+  <section class="stage" id="stage-home">
+    <div class="panel panel-left" id="panel-home">
+      <div class="eyebrow">Software Engineer · Generative AI & LLM Applications</div>
+      <h1>Hello, I'm Devansh Saha.</h1>
+      <p>Final-year B.Tech CSE student skilled in Python and Java, with hands-on projects in computer vision and AI. Seeking a Software Engineer role focused on Generative AI and LLM applications.</p>
+      <div class="hint-badge">Live Human Eye Tracking, Micro-saccades & 360° Free Camera Orbit</div>
+      <div class="btn-row">
+        <a class="btn primary" href="#stage-about">Explore Journey</a>
+        <a class="btn" href="#stage-contact">Get in Touch</a>
+      </div>
+    </div>
+    <div class="scroll-hint">
+      <div class="mouse-icon"></div>
+      <span>Scroll Down</span>
+    </div>
+  </section>
+
+  <!-- STAGE 2: Seated at Desk, Coding with Articulated Typing Fingers -->
+  <section class="stage" id="stage-about">
+    <div class="panel panel-right" id="panel-about">
+      <div class="eyebrow">About / Experience</div>
+      <h2>Learning by Building</h2>
+      <p><strong>Artificial Intelligence Intern</strong>, SYNTECXHUB (Jul – Aug 2026)<br><strong>Java Development Intern</strong>, OASIS INFOBYTE (Aug – Sep 2026)<br>Currently doing a course on AI automation.</p>
+      <p><strong>B.Tech, Computer Science &amp; Engineering</strong> (2023 – 2027), KIPM College of Engineering &amp; Technology, GIDA, Gorakhpur.<br>Intermediate (2023), SVM Public School · High School (2021), SVM Inter College.</p>
+      <div class="btn-row">
+        <a class="btn" href="#stage-skills">View Skills →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAGE 2 continued: Skills (Same workstation, skill tags animated) -->
+  <section class="stage" id="stage-skills">
+    <div class="panel panel-left" id="panel-skills">
+      <div class="eyebrow">Skills</div>
+      <h2>Core Technologies</h2>
+      <p>Languages, libraries and tools I work with:</p>
+      <div class="tag-row" id="skill-tags">
+        <span class="tag">Python</span>
+        <span class="tag">Java</span>
+        <span class="tag">JavaScript (Node.js)</span>
+        <span class="tag">NumPy · Pandas</span>
+        <span class="tag">Scikit-learn</span>
+        <span class="tag">OpenCV · Matplotlib</span>
+        <span class="tag">Machine Learning</span>
+        <span class="tag">Computer Vision</span>
+        <span class="tag">LLM API Integration</span>
+        <span class="tag">Prompt Engineering</span>
+        <span class="tag">Chatbot Development</span>
+        <span class="tag">MySQL · SQL · MongoDB</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAGE 3: Cool Motorcycle Highway Ride -->
+  <section class="stage" id="stage-projects">
+    <div class="panel panel-right" id="panel-projects">
+      <div class="eyebrow">Projects</div>
+      <h2>Selected Work</h2>
+      <div class="project-mini">
+        <h3>Hand Gesture Recognition System</h3>
+        <p>Real-time webcam gesture control for media playback (play, pause, volume) plus an air mouse for cursor movement and clicks. Python, OpenCV, MediaPipe.</p>
+      </div>
+      <div class="project-mini">
+        <h3>Schedule Management System</h3>
+        <p>Generates clash-free school timetables automatically and manages daily tasks and appointments.</p>
+      </div>
+      <div class="project-mini">
+        <h3>Web Scraping Project</h3>
+        <p>Automated scraper that extracts website data into a structured format for analysis and storage. Python.</p>
+      </div>
+      <div class="project-mini">
+        <h3>Number Guessing Game</h3>
+        <p>Interactive game with 7 attempts and feedback on every guess. Python.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAGE 3 continued: Contact on the Ride -->
+  <section class="stage" id="stage-contact">
+    <div class="panel panel-left" id="panel-contact">
+      <div class="eyebrow">Connect & Collaborate</div>
+      <h2>Let's Work Together</h2>
+      <p>I'm looking for Software Engineer opportunities in Generative AI and LLM applications. Feel free to reach out.</p>
+      <div class="contact-links">
+        <a href="mailto:devanshsaha020@gmail.com">devanshsaha020@gmail.com</a>
+        <a href="tel:+917525987994">+91 7525987994</a>
+        <a href="https://github.com/devansh-eng" target="_blank" rel="noopener">github.com/devansh-eng</a>
+        <a href="https://www.linkedin.com/in/devansh-saha-2a0786375" target="_blank" rel="noopener">linkedin.com/in/devansh-saha-2a0786375</a>
+      </div>
+      <div class="btn-row">
+        <a class="btn primary" href="mailto:devanshsaha020@gmail.com">Start Conversation</a>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  // ============================================================
+  // THREE.JS RENDERER & SCENE SETUP
+  // ============================================================
+  const canvas = document.getElementById('scene');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.22;
+
+  const scene = new THREE.Scene();
+
+  // Environment background colors
+  const THEMES = {
+    studio: {
+      indoor: new THREE.Color('#090b12'),
+      outdoor: new THREE.Color('#0c1424'),
+      key: 0xfff3e8,
+      rim: 0x64b5f6,
+      accent: 0xff8a3d,
+      ground: 0x090b14
+    },
+    cyberpunk: {
+      indoor: new THREE.Color('#050512'),
+      outdoor: new THREE.Color('#0a061c'),
+      key: 0xff2a85,
+      rim: 0x00f0ff,
+      accent: 0x00f0ff,
+      ground: 0x060618
+    }
+  };
+
+  let activeTheme = 'studio';
+  let curIndoorColor = THEMES.studio.indoor.clone();
+  let curOutdoorColor = THEMES.studio.outdoor.clone();
+
+  scene.background = curIndoorColor.clone();
+  scene.fog = new THREE.FogExp2(curIndoorColor.getHex(), 0.038);
+
+  const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 120);
+
+  // ============================================================
+  // CINEMATIC STUDIO & ENVIRONMENT LIGHTING
+  // ============================================================
+  const hemiLight = new THREE.HemisphereLight(0xfff8f0, 0x141824, 0.85);
+  scene.add(hemiLight);
+
+  const keyLight = new THREE.DirectionalLight(0xfff0e4, 1.35);
+  keyLight.position.set(3.2, 5.8, 4.2);
+  keyLight.castShadow = true;
+  keyLight.shadow.mapSize.width = 2048;
+  keyLight.shadow.mapSize.height = 2048;
+  keyLight.shadow.camera.near = 0.5;
+  keyLight.shadow.camera.far = 18;
+  keyLight.shadow.bias = -0.0003;
+  keyLight.shadow.radius = 2.2;
+  scene.add(keyLight);
+
+  const rimLight = new THREE.DirectionalLight(0x76baff, 1.6);
+  rimLight.position.set(-4.2, 4.4, -4.0);
+  scene.add(rimLight);
+
+  const hairLight = new THREE.DirectionalLight(0xffeedd, 0.9);
+  hairLight.position.set(0.4, 5.5, 0.8);
+  scene.add(hairLight);
+
+  const bounceLight = new THREE.PointLight(0xff944d, 0.85, 9);
+  bounceLight.position.set(0, 1.0, 1.5);
+  scene.add(bounceLight);
+
+  // Workstation glowing lights
+  const laptopGlowLight = new THREE.PointLight(0x00e5ff, 2.4, 3.8);
+  laptopGlowLight.position.set(0, 0.98, -0.42);
+  laptopGlowLight.castShadow = false;
+  scene.add(laptopGlowLight);
+
+  const monitorBacklight = new THREE.PointLight(0x0088ff, 1.8, 4.5);
+  monitorBacklight.position.set(0, 1.4, -0.92);
+  scene.add(monitorBacklight);
+
+  // Motorcycle lighting
+  const headlightBeam = new THREE.SpotLight(0xffffff, 3.6, 35, Math.PI / 4.5, 0.35);
+  headlightBeam.position.set(0, 0.68, 0.8);
+  headlightBeam.target.position.set(0, 0.2, 9);
+  scene.add(headlightBeam);
+  scene.add(headlightBeam.target);
+
+  const beamConeMat = new THREE.MeshBasicMaterial({
+    color: 0xe8f4ff,
+    transparent: true,
+    opacity: 0.14,
+    side: THREE.DoubleSide,
+    depthWrite: false
+  });
+  const beamCone = new THREE.Mesh(new THREE.ConeGeometry(0.9, 5.2, 18, 1, true), beamConeMat);
+  beamCone.position.set(0, 0.65, 3.4);
+  beamCone.rotation.x = -Math.PI * 0.46;
+  scene.add(beamCone);
+
+  const taillightGlow = new THREE.PointLight(0xff1e1e, 2.0, 4.5);
+  taillightGlow.position.set(0, 0.74, -0.95);
+  scene.add(taillightGlow);
+
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  function clamp(v, min, max){ return Math.max(min, Math.min(max, v)); }
+  function lerp(a, b, t){ return a + (b - a) * t; }
+  function smoothstep(edge0, edge1, x){
+    const t = clamp((x - edge0) / (edge1 - edge0), 0, 1);
+    return t * t * (3 - 2 * t);
+  }
+  function rangeOpacity(p, inStart, inEnd, outStart, outEnd){
+    const fadeIn = smoothstep(inStart, inEnd, p);
+    const fadeOut = 1 - smoothstep(outStart, outEnd, p);
+    return Math.min(fadeIn, fadeOut);
+  }
+
+  // ============================================================
+  // PROCEDURAL HIGH-RESOLUTION TEXTURES & SHADERS
+  // ============================================================
+
+  // Realistic Human Facial Skin Texture with Subsurface SSS simulation
+  function createHumanFaceTexture() {
+    const c = document.createElement('canvas');
+    c.width = 1024;
+    c.height = 1024;
+    const ctx = c.getContext('2d');
+
+    // Warm natural porcelain-peach tone
+    const skinGradient = ctx.createLinearGradient(0, 0, 0, 1024);
+    skinGradient.addColorStop(0, '#f2d4c0');
+    skinGradient.addColorStop(0.5, '#eed0bb');
+    skinGradient.addColorStop(1, '#e4c4af');
+    ctx.fillStyle = skinGradient;
+    ctx.fillRect(0, 0, 1024, 1024);
+
+    // Airbrushed subcutaneous warmth on cheeks and temples
+    const drawSoftBlush = (x, y, rx, ry, col) => {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(rx, ry);
+      const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+      g.addColorStop(0, col);
+      g.addColorStop(0.6, col.replace(/[\d\.]+\)$/, '0.12)'));
+      g.addColorStop(1, 'rgba(238, 208, 187, 0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(0, 0, 1, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    };
+
+    drawSoftBlush(330, 560, 150, 120, 'rgba(235, 122, 105, 0.42)'); // Left cheek
+    drawSoftBlush(694, 560, 150, 120, 'rgba(235, 122, 105, 0.42)'); // Right cheek
+    drawSoftBlush(512, 530, 95, 75, 'rgba(240, 130, 110, 0.35)');   // Nose tip
+    drawSoftBlush(512, 730, 85, 45, 'rgba(230, 120, 105, 0.28)');   // Chin warm flush
+    drawSoftBlush(512, 420, 130, 60, 'rgba(242, 150, 130, 0.22)');  // Forehead warm center
+
+    // Lip vermilion contour & philtrum
+    const lipGrad = ctx.createRadialGradient(512, 672, 8, 512, 672, 80);
+    lipGrad.addColorStop(0, 'rgba(205, 92, 84, 0.68)');
+    lipGrad.addColorStop(0.5, 'rgba(215, 110, 98, 0.38)');
+    lipGrad.addColorStop(1, 'rgba(238, 208, 187, 0)');
+    ctx.fillStyle = lipGrad;
+    ctx.beginPath();
+    ctx.ellipse(512, 672, 90, 32, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Natural lip crease striations
+    ctx.strokeStyle = 'rgba(175, 72, 64, 0.35)';
+    ctx.lineWidth = 1.2;
+    for (let i = -8; i <= 8; i++) {
+      ctx.beginPath();
+      ctx.moveTo(512 + i * 8, 660);
+      ctx.lineTo(512 + i * 8.5, 684);
+      ctx.stroke();
+    }
+
+    // Natural micro-freckles and subtle skin pores
+    ctx.fillStyle = 'rgba(142, 70, 35, 0.55)';
+    const freckles = [
+      [512, 515, 1.8], [490, 524, 1.5], [534, 522, 1.7], [472, 518, 1.4], [552, 520, 1.6],
+      [450, 538, 1.8], [574, 534, 1.7], [428, 548, 1.5], [596, 545, 1.8], [405, 558, 1.5],
+      [618, 555, 1.6], [375, 568, 1.7], [648, 565, 1.5], [442, 568, 1.6], [582, 565, 1.8],
+      [486, 548, 1.9], [538, 546, 1.7], [512, 558, 1.8], [465, 555, 1.4], [558, 552, 1.6]
+    ];
+    freckles.forEach(([fx, fy, fr]) => {
+      ctx.beginPath();
+      ctx.arc(fx, fy, fr, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.generateMipmaps = true;
+    return tex;
+  }
+
+  // Realistic Hazel-Amber Iris with Radial Stroma Striations
+  function createHumanIrisTexture() {
+    const c = document.createElement('canvas');
+    c.width = 512;
+    c.height = 512;
+    const ctx = c.getContext('2d');
+
+    // Deep limbal ring
+    ctx.fillStyle = '#140803';
+    ctx.fillRect(0, 0, 512, 512);
+
+    // Warm amber-caramel base gradient
+    const g = ctx.createRadialGradient(256, 256, 36, 256, 256, 240);
+    g.addColorStop(0, '#df842d');
+    g.addColorStop(0.32, '#bd661f');
+    g.addColorStop(0.72, '#7a3911');
+    g.addColorStop(0.96, '#280f04');
+    g.addColorStop(1.0, '#100502');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(256, 256, 240, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Radiating delicate iris fibers (stroma)
+    ctx.strokeStyle = 'rgba(255, 185, 95, 0.35)';
+    ctx.lineWidth = 1.6;
+    for (let i = 0; i < 72; i++) {
+      const a = (i / 72) * Math.PI * 2;
+      ctx.beginPath();
+      ctx.moveTo(256 + Math.cos(a) * 55, 256 + Math.sin(a) * 55);
+      ctx.lineTo(256 + Math.cos(a) * 232, 256 + Math.sin(a) * 232);
+      ctx.stroke();
+    }
+
+    // Inner golden collarette ring
+    ctx.strokeStyle = 'rgba(255, 210, 120, 0.45)';
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.arc(256, 256, 95, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Deep black pupil
+    ctx.fillStyle = '#050302';
+    ctx.beginPath();
+    ctx.arc(256, 256, 88, 0, Math.PI * 2);
+    ctx.fill();
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.generateMipmaps = true;
+    return tex;
+  }
+
+  // Live Scrolling Animated Code Editor Screen
+  const codeCanvas = document.createElement('canvas');
+  codeCanvas.width = 512;
+  codeCanvas.height = 340;
+  const codeCtx = codeCanvas.getContext('2d');
+  const codeTexture = new THREE.CanvasTexture(codeCanvas);
+
+  const codeLines = [
+    { text: 'import cv2', col: '#c678dd' },
+    { text: 'import mediapipe as mp', col: '#c678dd' },
+    { text: 'import pyautogui', col: '#c678dd' },
+    { text: '', col: '#fff' },
+    { text: 'hands = mp.solutions.hands.Hands()', col: '#e5c07b' },
+    { text: 'cap = cv2.VideoCapture(0)', col: '#e5c07b' },
+    { text: '', col: '#fff' },
+    { text: 'def detect_gesture(landmarks):', col: '#61afef' },
+    { text: '    fingers = count_raised(landmarks)', col: '#56b6c2' },
+    { text: '    if fingers == 5: return "play_pause"', col: '#98c379' },
+    { text: '    if fingers == 2: return "volume_up"', col: '#98c379' },
+    { text: '    return "move_cursor"', col: '#c678dd' },
+    { text: '', col: '#fff' },
+    { text: '# Air mouse: index finger moves the cursor', col: '#5c6370' },
+    { text: 'pyautogui.moveTo(x, y)', col: '#e06c75' }
+  ];
+
+  function renderCodeScreen(time) {
+    codeCtx.fillStyle = '#0d111a';
+    codeCtx.fillRect(0, 0, 512, 340);
+
+    // MacOS Window Header
+    codeCtx.fillStyle = '#161b26';
+    codeCtx.fillRect(0, 0, 512, 30);
+    codeCtx.fillStyle = '#ff5f56'; codeCtx.beginPath(); codeCtx.arc(16, 15, 5, 0, Math.PI*2); codeCtx.fill();
+    codeCtx.fillStyle = '#ffbd2e'; codeCtx.beginPath(); codeCtx.arc(32, 15, 5, 0, Math.PI*2); codeCtx.fill();
+    codeCtx.fillStyle = '#27c93f'; codeCtx.beginPath(); codeCtx.arc(48, 15, 5, 0, Math.PI*2); codeCtx.fill();
+
+    codeCtx.fillStyle = '#64728c';
+    codeCtx.font = '12px "JetBrains Mono", monospace';
+    codeCtx.fillText('gesture_control.py — Devansh IDE', 72, 19);
+
+    // Code lines with vertical scroll offset
+    codeCtx.font = '13px "JetBrains Mono", monospace';
+    const scrollY = (time * 18) % (codeLines.length * 20);
+
+    for (let i = 0; i < codeLines.length + 6; i++) {
+      const idx = i % codeLines.length;
+      const y = 52 + i * 20 - (scrollY % 20);
+      if (y > 32 && y < 330) {
+        // Line number
+        codeCtx.fillStyle = '#3b4354';
+        codeCtx.fillText(String(idx + 1).padStart(2, ' '), 12, y);
+
+        // Code text
+        codeCtx.fillStyle = codeLines[idx].col;
+        codeCtx.fillText(codeLines[idx].text, 44, y);
+      }
+    }
+
+    // Blinking cursor
+    if (Math.sin(time * 6) > 0) {
+      codeCtx.fillStyle = '#00e5ff';
+      codeCtx.fillRect(280, 218, 8, 15);
+    }
+
+    codeTexture.needsUpdate = true;
+  }
+
+  // 34-Inch Curved Ultrawide Display Texture (Terminal + Live Telemetry)
+  const uwCanvas = document.createElement('canvas');
+  uwCanvas.width = 1024;
+  uwCanvas.height = 480;
+  const uwCtx = uwCanvas.getContext('2d');
+  const uwTexture = new THREE.CanvasTexture(uwCanvas);
+
+  function renderUltrawideMonitor(time) {
+    uwCtx.fillStyle = '#080a10';
+    uwCtx.fillRect(0, 0, 1024, 480);
+
+    // Top status ribbon
+    uwCtx.fillStyle = '#101420';
+    uwCtx.fillRect(0, 0, 1024, 34);
+    uwCtx.fillStyle = '#00e5ff';
+    uwCtx.font = '13px "JetBrains Mono", monospace';
+    uwCtx.fillText('● GESTURE RECOGNITION [LIVE] — OpenCV + MediaPipe', 20, 22);
+
+    uwCtx.fillStyle = '#8fa0bc';
+    uwCtx.fillText('WEBCAM: ACTIVE | HAND LANDMARKS: 21', 600, 22);
+
+    // Divider
+    uwCtx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+    uwCtx.lineWidth = 1;
+    uwCtx.beginPath();
+    uwCtx.moveTo(560, 34);
+    uwCtx.lineTo(560, 480);
+    uwCtx.stroke();
+
+    // Left pane: Server event stream
+    uwCtx.fillStyle = '#7a8ba6';
+    uwCtx.font = '12px "JetBrains Mono", monospace';
+    const logs = [
+      '[OK]  Webcam stream connected, frames processing',
+      '[CV]  MediaPipe hand landmarks detected',
+      '[GST] Gesture recognised: play / pause',
+      '[GST] Gesture recognised: volume control',
+      '[MOUSE] Air mouse: cursor tracking index finger',
+      '[SYS] Media control commands dispatched'
+    ];
+    for (let l = 0; l < logs.length; l++) {
+      const y = 68 + l * 32;
+      uwCtx.fillStyle = l === 0 ? '#38ef7d' : (l === 4 ? '#00d2ff' : '#9bb0cf');
+      uwCtx.fillText(logs[l], 24, y);
+    }
+
+    // Right pane: Sparkline telemetry chart
+    uwCtx.fillStyle = '#0f1422';
+    uwCtx.fillRect(580, 50, 420, 180);
+    uwCtx.strokeStyle = '#00e5ff';
+    uwCtx.lineWidth = 2.4;
+    uwCtx.beginPath();
+    for (let px = 0; px < 420; px += 10) {
+      const py = 140 + Math.sin(time * 3 + px * 0.04) * 35 + Math.cos(px * 0.08 + time) * 15;
+      if (px === 0) uwCtx.moveTo(580 + px, py);
+      else uwCtx.lineTo(580 + px, py);
+    }
+    uwCtx.stroke();
+
+    uwCtx.fillStyle = '#00e5ff';
+    uwCtx.font = 'bold 12px "JetBrains Mono", monospace';
+    uwCtx.fillText('REAL-TIME GESTURE CONFIDENCE', 590, 75);
+
+    // Lower right: Memory & GPU radial gauges
+    uwCtx.fillStyle = '#101422';
+    uwCtx.fillRect(580, 250, 420, 200);
+
+    const drawGauge = (cx, cy, pct, label, col) => {
+      uwCtx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+      uwCtx.lineWidth = 10;
+      uwCtx.beginPath();
+      uwCtx.arc(cx, cy, 50, 0, Math.PI * 2);
+      uwCtx.stroke();
+
+      uwCtx.strokeStyle = col;
+      uwCtx.lineWidth = 10;
+      uwCtx.beginPath();
+      uwCtx.arc(cx, cy, 50, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * pct);
+      uwCtx.stroke();
+
+      uwCtx.fillStyle = '#ffffff';
+      uwCtx.font = 'bold 18px "JetBrains Mono", monospace';
+      uwCtx.textAlign = 'center';
+      uwCtx.fillText(Math.round(pct * 100) + '%', cx, cy + 6);
+      uwCtx.fillStyle = '#8fa0bc';
+      uwCtx.font = '11px "JetBrains Mono", monospace';
+      uwCtx.fillText(label, cx, cy + 30);
+      uwCtx.textAlign = 'left';
+    };
+
+    drawGauge(680, 350, 0.74, 'MEMORY', '#ff8a3d');
+    drawGauge(880, 350, 0.88, 'GPU LOAD', '#00e5ff');
+
+    uwTexture.needsUpdate = true;
+  }
+
+  // Motorcycle Digital Cockpit TFT Screen Texture
+  const tftCanvas = document.createElement('canvas');
+  tftCanvas.width = 512;
+  tftCanvas.height = 256;
+  const tftCtx = tftCanvas.getContext('2d');
+  const tftTexture = new THREE.CanvasTexture(tftCanvas);
+
+  function renderBikeTFT(speedVal, nitroActive) {
+    tftCtx.fillStyle = '#0a0d14';
+    tftCtx.fillRect(0, 0, 512, 256);
+
+    // Speedometer Digital Numbers
+    tftCtx.fillStyle = nitroActive ? '#00f0ff' : '#ffffff';
+    tftCtx.font = 'bold 88px "Space Grotesk", sans-serif';
+    tftCtx.textAlign = 'center';
+    tftCtx.fillText(Math.round(speedVal), 256, 125);
+
+    tftCtx.font = 'bold 16px "JetBrains Mono", monospace';
+    tftCtx.fillStyle = '#ff8a3d';
+    tftCtx.fillText('KM / H', 256, 155);
+
+    // Dynamic Tachometer RPM Bar
+    const rpmFrac = clamp((speedVal - 40) / 140, 0.1, 0.98);
+    tftCtx.lineWidth = 12;
+    tftCtx.strokeStyle = 'rgba(255, 255, 255, 0.15)';
+    tftCtx.beginPath();
+    tftCtx.arc(256, 130, 110, Math.PI * 0.75, Math.PI * 2.25);
+    tftCtx.stroke();
+
+    tftCtx.strokeStyle = nitroActive ? '#00e5ff' : (rpmFrac > 0.85 ? '#ff3344' : '#ff9c14');
+    tftCtx.beginPath();
+    tftCtx.arc(256, 130, 110, Math.PI * 0.75, Math.PI * 0.75 + Math.PI * 1.5 * rpmFrac);
+    tftCtx.stroke();
+
+    // Gear indicator badge
+    tftCtx.fillStyle = '#161c28';
+    tftCtx.fillRect(226, 178, 60, 48);
+    tftCtx.strokeStyle = '#00e5ff';
+    tftCtx.lineWidth = 2;
+    tftCtx.strokeRect(226, 178, 60, 48);
+
+    const gearNum = speedVal > 140 ? '6' : (speedVal > 100 ? '5' : (speedVal > 70 ? '4' : '3'));
+    tftCtx.fillStyle = '#ffffff';
+    tftCtx.font = 'bold 28px "JetBrains Mono", monospace';
+    tftCtx.fillText(gearNum, 256, 212);
+
+    // Top Bar badges
+    tftCtx.textAlign = 'left';
+    tftCtx.font = 'bold 12px "JetBrains Mono", monospace';
+    tftCtx.fillStyle = nitroActive ? '#00f0ff' : '#38ef7d';
+    tftCtx.fillText(nitroActive ? 'BOOST ENGAGED' : '● SPORT TRACK MODE', 24, 32);
+
+    tftCtx.textAlign = 'right';
+    tftCtx.fillStyle = '#9ba8be';
+    tftCtx.fillText('10,400 RPM | 92°C', 488, 32);
+
+    tftTexture.needsUpdate = true;
+  }
+
+  // ============================================================
+  // MATERIALS PALETTE (HIGH-FIDELITY HUMAN & TECH)
+  // ============================================================
+  const MAT_SKIN_FACE = new THREE.MeshStandardMaterial({
+    map: createHumanFaceTexture(),
+    roughness: 0.42,
+    metalness: 0.04
+  });
+
+  const MAT_SKIN = new THREE.MeshStandardMaterial({
+    color: 0xeed0bb,
+    roughness: 0.42,
+    metalness: 0.04
+  });
+
+  const MAT_HAIR = new THREE.MeshStandardMaterial({
+    color: 0x3d2113,
+    roughness: 0.32,
+    metalness: 0.08
+  });
+
+  const MAT_HAIR_HIGHLIGHT = new THREE.MeshStandardMaterial({
+    color: 0x5e351f,
+    roughness: 0.28,
+    metalness: 0.08
+  });
+
+  const MAT_EYELASH = new THREE.MeshBasicMaterial({ color: 0x180f0a });
+
+  const MAT_HOODIE = new THREE.MeshStandardMaterial({
+    color: 0x39465c,
+    roughness: 0.58,
+    metalness: 0.03
+  });
+
+  const MAT_INNER_SHIRT = new THREE.MeshStandardMaterial({
+    color: 0x1e2a3c,
+    roughness: 0.65
+  });
+
+  const MAT_DRAWSTRING = new THREE.MeshStandardMaterial({
+    color: 0xfcfdfd,
+    roughness: 0.3
+  });
+
+  const MAT_SILVER = new THREE.MeshStandardMaterial({
+    color: 0xe8ecf2,
+    metalness: 0.94,
+    roughness: 0.12
+  });
+
+  const MAT_GOLD = new THREE.MeshStandardMaterial({
+    color: 0xe2ad38,
+    metalness: 0.92,
+    roughness: 0.18
+  });
+
+  const MAT_GLASSES_FRAME = new THREE.MeshStandardMaterial({
+    color: 0x181a20,
+    roughness: 0.25,
+    metalness: 0.2
+  });
+
+  const MAT_GLASSES_LENS = new THREE.MeshPhysicalMaterial({
+    color: 0xffffff,
+    transparent: true,
+    opacity: 0.2,
+    roughness: 0.04,
+    transmission: 0.96,
+    reflectivity: 0.95
+  });
+
+  const MAT_JEANS = new THREE.MeshStandardMaterial({
+    color: 0x151822,
+    roughness: 0.72
+  });
+
+  const MAT_SNEAKER_BODY = new THREE.MeshStandardMaterial({
+    color: 0x12141a,
+    roughness: 0.38
+  });
+
+  const MAT_SNEAKER_SOLE = new THREE.MeshStandardMaterial({
+    color: 0xf2f4f8,
+    roughness: 0.75
+  });
+
+  const MAT_SNEAKER_AIR = new THREE.MeshPhysicalMaterial({
+    color: 0x00d2ff,
+    transparent: true,
+    opacity: 0.65,
+    roughness: 0.1,
+    transmission: 0.8
+  });
+
+  const MAT_CHROME = new THREE.MeshStandardMaterial({
+    color: 0xffffff,
+    metalness: 0.96,
+    roughness: 0.08
+  });
+
+  const MAT_DARK_METAL = new THREE.MeshStandardMaterial({
+    color: 0x222632,
+    metalness: 0.88,
+    roughness: 0.28
+  });
+
+  const MAT_CARBON = new THREE.MeshStandardMaterial({
+    color: 0x181a20,
+    roughness: 0.4,
+    metalness: 0.5
+  });
+
+  // ============================================================
+  // ANATOMICAL REALISTIC 3D HUMAN CHARACTER RIG
+  // ============================================================
+  const character = new THREE.Group();
+
+  // Smooth tapered capsule (lathe) used for every limb so no hard cylinder edges remain
+  function smoothLimbGeo(rTop, rBot, len, segs) {
+    const pts = [], hl = len / 2, steps = 8;
+    for (let i = 0; i <= steps; i++) {
+      const a = -Math.PI / 2 + (i / steps) * (Math.PI / 2);
+      pts.push(new THREE.Vector2(Math.max(Math.cos(a) * rBot, 0.0001), -hl + rBot + Math.sin(a) * rBot));
+    }
+    for (let i = 0; i <= steps; i++) {
+      const a = (i / steps) * (Math.PI / 2);
+      pts.push(new THREE.Vector2(Math.max(Math.cos(a) * rTop, 0.0001), hl - rTop + Math.sin(a) * rTop));
+    }
+    return new THREE.LatheGeometry(pts, segs || 20);
+  }
+
+  // Upper body pivots at the hips so the rider can lean forward on the bike
+  const upperPivot = new THREE.Group();
+  upperPivot.position.set(0, 0.92, 0);
+  const upperBody = new THREE.Group();
+  upperBody.position.set(0, -0.92, 0);
+  upperPivot.add(upperBody);
+  character.add(upperPivot);
+
+  // --- Head Group ---
+  const headGroup = new THREE.Group();
+  headGroup.position.set(0, 1.62, 0);
+
+  // Anatomical Cranium (Proportionate adult head)
+  const craniumGeo = new THREE.SphereGeometry(0.185, 36, 32);
+  craniumGeo.rotateY(-Math.PI / 2);
+  const headMesh = new THREE.Mesh(craniumGeo, MAT_SKIN_FACE);
+  headMesh.scale.set(1.0, 1.15, 1.08);
+  headMesh.castShadow = true;
+  headGroup.add(headMesh);
+
+  // Sculpted Zygomatic Cheekbones & Temple Contours
+  const cheekL = new THREE.Mesh(new THREE.SphereGeometry(0.088, 18, 18), MAT_SKIN);
+  cheekL.position.set(-0.115, -0.01, 0.075);
+  cheekL.scale.set(0.7, 0.85, 1.05);
+  const cheekR = cheekL.clone(); cheekR.position.x = 0.115;
+  headGroup.add(cheekL, cheekR);
+
+  // Sculpted Jawline & Masculine Chin
+  const jawMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.085, 0.16, 24), MAT_SKIN);
+  jawMesh.position.set(0, -0.155, 0.045);
+  jawMesh.scale.set(1.15, 0.8, 1.05);
+  headGroup.add(jawMesh);
+
+  const chinMesh = new THREE.Mesh(new THREE.SphereGeometry(0.065, 18, 18), MAT_SKIN);
+  chinMesh.position.set(0, -0.215, 0.135);
+  chinMesh.scale.set(1.1, 0.75, 1.0);
+  headGroup.add(chinMesh);
+
+  // Anatomical Nose with Bridge & Sculpted Nostrils
+  const noseGroup = new THREE.Group();
+  noseGroup.position.set(0, -0.015, 0.188);
+
+  const noseBridge = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.024, 0.09, 12), MAT_SKIN);
+  noseBridge.rotation.x = Math.PI * 0.14;
+  noseBridge.position.set(0, 0.02, -0.015);
+  noseGroup.add(noseBridge);
+
+  const noseTip = new THREE.Mesh(new THREE.SphereGeometry(0.024, 14, 14), MAT_SKIN);
+  noseTip.position.set(0, -0.025, 0.015);
+  noseTip.scale.set(1.05, 0.9, 1.1);
+  noseGroup.add(noseTip);
+
+  const nostrilL = new THREE.Mesh(new THREE.SphereGeometry(0.014, 10, 10), MAT_SKIN);
+  nostrilL.position.set(-0.022, -0.028, 0.005);
+  nostrilL.scale.set(0.9, 0.7, 1.1);
+  const nostrilR = nostrilL.clone(); nostrilR.position.x = 0.022;
+  noseGroup.add(nostrilL, nostrilR);
+  headGroup.add(noseGroup);
+
+  // Sculpted Anatomical Ears (Helix, antihelix & lobule)
+  function createHumanEar(side) {
+    const ear = new THREE.Group();
+    ear.position.set(side * 0.188, -0.015, -0.01);
+    ear.rotation.y = side * 0.18;
+
+    const helix = new THREE.Mesh(new THREE.TorusGeometry(0.038, 0.008, 10, 20, Math.PI * 1.3), MAT_SKIN);
+    helix.rotation.z = side * 0.25;
+    helix.scale.set(0.85, 1.15, 0.7);
+    ear.add(helix);
+
+    const concha = new THREE.Mesh(new THREE.SphereGeometry(0.024, 12, 12), MAT_SKIN);
+    concha.position.set(-side * 0.008, 0, 0.005);
+    concha.scale.set(0.6, 1.2, 0.8);
+    ear.add(concha);
+
+    const lobule = new THREE.Mesh(new THREE.SphereGeometry(0.016, 12, 12), MAT_SKIN);
+    lobule.position.set(0, -0.042, 0);
+    lobule.scale.set(0.7, 1.1, 0.9);
+    ear.add(lobule);
+
+    return ear;
+  }
+  headGroup.add(createHumanEar(-1), createHumanEar(1));
+
+  // Sculpted Modern Textured Quiff & Fade Hair
+  const hairGroup = new THREE.Group();
+
+  const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.194, 32, 24, 0, Math.PI*2, 0, Math.PI*0.56), MAT_HAIR);
+  hairCap.position.set(0, 0.04, -0.01);
+  hairCap.scale.set(1.01, 1.12, 1.05);
+  hairGroup.add(hairCap);
+
+  // Layered Volumetric Swept Hair Clumps
+  const hairTuftGeo = new THREE.ConeGeometry(0.055, 0.19, 10);
+  const hairLocks = [
+    // Top front sweeping quiff
+    [-0.08, 0.22, 0.08, 0.35, -0.22, MAT_HAIR],
+    [0.00, 0.25, 0.09, 0.12, 0.25, MAT_HAIR_HIGHLIGHT],
+    [0.08, 0.23, 0.07, -0.32, 0.22, MAT_HAIR],
+    // Crown volume
+    [-0.05, 0.27, -0.02, 0.2, 0.45, MAT_HAIR_HIGHLIGHT],
+    [0.06, 0.26, -0.04, -0.25, 0.42, MAT_HAIR],
+    // Textured front fringe strands
+    [-0.03, 0.14, 0.18, 0.15, 0.72, MAT_HAIR],
+    [0.04, 0.15, 0.18, -0.22, 0.65, MAT_HAIR_HIGHLIGHT],
+    // Sideburns
+    [-0.185, 0.02, 0.07, 0.2, 0.1, MAT_HAIR],
+    [0.185, 0.02, 0.07, -0.2, 0.1, MAT_HAIR]
+  ];
+
+  hairLocks.forEach(([x, y, z, rz, rx, mat]) => {
+    const tuft = new THREE.Mesh(hairTuftGeo, mat);
+    tuft.position.set(x, y, z);
+    tuft.rotation.z = rz;
+    tuft.rotation.x = rx;
+    hairGroup.add(tuft);
+  });
+  headGroup.add(hairGroup);
+
+  // Soft Arched Natural Eyebrows
+  const browMat = new THREE.MeshStandardMaterial({ color: 0x2e180d, roughness: 0.6 });
+  const browGeo = smoothLimbGeo(0.0085, 0.0075, 0.075, 8); browGeo.rotateZ(Math.PI / 2);
+  const browL = new THREE.Mesh(browGeo, browMat); browL.position.set(-0.085, 0.068, 0.178); browL.rotation.z = 0.1;
+  const browR = new THREE.Mesh(browGeo, browMat); browR.position.set(0.085, 0.068, 0.178); browR.rotation.z = -0.1;
+  headGroup.add(browL, browR);
+
+  // EYES WITH HAZEL IRIS, BLINKING & SHARP SPECULAR GLOSS
+  const humanIrisTexture = createHumanIrisTexture();
+  const eyeL = createAnatomicalEye(-1);
+  const eyeR = createAnatomicalEye(1);
+  headGroup.add(eyeL.socket, eyeR.socket);
+
+  function createAnatomicalEye(side) {
+    const socket = new THREE.Group();
+    socket.position.set(side * 0.085, 0.018, 0.165);
+
+    // Sclera (White with natural corneal curvature)
+    const scleraMat = new THREE.MeshStandardMaterial({ color: 0xfcfbfa, roughness: 0.18 });
+    const sclera = new THREE.Mesh(new THREE.SphereGeometry(0.044, 24, 20), scleraMat);
+    sclera.scale.set(1.0, 1.08, 0.75);
+    socket.add(sclera);
+
+    const eyeBall = new THREE.Group();
+    eyeBall.position.set(0, 0, 0.012);
+
+    // Realistic Hazel Iris
+    const irisMat = new THREE.MeshStandardMaterial({
+      map: humanIrisTexture,
+      roughness: 0.22,
+      metalness: 0.06
+    });
+    const iris = new THREE.Mesh(new THREE.SphereGeometry(0.028, 20, 20), irisMat);
+    iris.position.set(0, 0, 0.016);
+    iris.scale.set(1, 1, 0.38);
+    eyeBall.add(iris);
+
+    // Black Pupil
+    const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.014, 16, 16), new THREE.MeshBasicMaterial({ color: 0x050302 }));
+    pupil.position.set(0, 0, 0.025);
+    eyeBall.add(pupil);
+
+    // Specular Catchlights
+    const glint = new THREE.Mesh(new THREE.SphereGeometry(0.0055, 8, 8), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+    glint.position.set(0.009, 0.009, 0.028);
+    eyeBall.add(glint);
+    socket.add(eyeBall);
+
+    // Eyelid crease fold
+    const foldMat = new THREE.MeshStandardMaterial({ color: 0xcaa38e, roughness: 0.6 });
+    const fold = new THREE.Mesh(new THREE.TorusGeometry(0.046, 0.0045, 8, 16, Math.PI * 0.8), foldMat);
+    fold.position.set(0, 0.038, 0.018);
+    fold.rotation.x = Math.PI * 0.15;
+    socket.add(fold);
+
+    // Upper delicate eyelashes
+    const lashMat = MAT_EYELASH;
+    const lash = new THREE.Mesh(new THREE.TorusGeometry(0.042, 0.0035, 6, 16, Math.PI * 0.72), lashMat);
+    lash.position.set(0, 0.028, 0.024);
+    lash.rotation.x = Math.PI * 0.2;
+    socket.add(lash);
+
+    // Functional Upper Eyelid for Realistic Blinking
+    const lidTop = new THREE.Mesh(new THREE.SphereGeometry(0.048, 20, 16, 0, Math.PI * 2, 0, Math.PI * 0.5), MAT_SKIN);
+    lidTop.position.set(0, 0.004, 0.004);
+    lidTop.rotation.x = -Math.PI * 0.5; // Starts open
+    socket.add(lidTop);
+
+    return { socket, eyeBall, lidTop };
+  }
+
+  // Signature Matte Charcoal Glasses
+  const glassesGroup = new THREE.Group();
+  glassesGroup.position.set(0, 0.018, 0.198);
+
+  const ringGeo = new THREE.TorusGeometry(0.056, 0.008, 14, 30);
+  const lensGeo = new THREE.CircleGeometry(0.054, 24);
+
+  const glassL = new THREE.Mesh(ringGeo, MAT_GLASSES_FRAME); glassL.position.x = -0.085;
+  const glassR = new THREE.Mesh(ringGeo, MAT_GLASSES_FRAME); glassR.position.x = 0.085;
+  const lensL = new THREE.Mesh(lensGeo, MAT_GLASSES_LENS); lensL.position.set(-0.085, 0, 0.003);
+  const lensR = new THREE.Mesh(lensGeo, MAT_GLASSES_LENS); lensR.position.set(0.085, 0, 0.003);
+
+  const bridge = new THREE.Mesh(new THREE.TorusGeometry(0.028, 0.006, 8, 16, Math.PI * 0.75), MAT_GLASSES_FRAME);
+  bridge.position.set(0, 0.03, 0.003);
+  bridge.rotation.x = Math.PI * 0.12;
+
+  glassesGroup.add(glassL, glassR, lensL, lensR, bridge);
+  headGroup.add(glassesGroup);
+
+  // Friendly Gentle Lips (Cupid's bow curve)
+  const mouthMat = new THREE.MeshStandardMaterial({ color: 0xbd5a4e, roughness: 0.45 });
+  const mouth = new THREE.Mesh(new THREE.TorusGeometry(0.042, 0.007, 8, 18, Math.PI * 0.8), mouthMat);
+  mouth.position.set(0, -0.118, 0.175);
+  mouth.rotation.x = Math.PI * 0.46;
+  mouth.rotation.z = Math.PI * 1.12;
+  headGroup.add(mouth);
+
+  // Studio Headphones Worn Around Neck
+  const hpGroup = new THREE.Group();
+  hpGroup.position.set(0, -0.22, 0.02);
+
+  const hpBand = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.016, 12, 28, Math.PI * 1.05), MAT_DARK_METAL);
+  hpBand.rotation.x = Math.PI * 0.58;
+  hpGroup.add(hpBand);
+
+  const earPadGeo = new THREE.CylinderGeometry(0.048, 0.048, 0.032, 16);
+  const earPadL = new THREE.Mesh(earPadGeo, MAT_CARBON); earPadL.position.set(-0.19, -0.02, 0.05); earPadL.rotation.z = 0.4;
+  const earPadR = new THREE.Mesh(earPadGeo, MAT_CARBON); earPadR.position.set(0.19, -0.02, 0.05); earPadR.rotation.z = -0.4;
+  hpGroup.add(earPadL, earPadR);
+
+  headGroup.add(hpGroup);
+  upperBody.add(headGroup);
+
+  // --- Anatomical Muscular Neck ---
+  const neck = new THREE.Mesh(smoothLimbGeo(0.075, 0.095, 0.2, 24), MAT_SKIN);
+  neck.position.set(0, 1.48, 0.01);
+  neck.castShadow = true;
+  upperBody.add(neck);
+
+  // Adam's Apple
+  const adamsApple = new THREE.Mesh(new THREE.SphereGeometry(0.014, 10, 10), MAT_SKIN);
+  adamsApple.position.set(0, 1.48, 0.092);
+  upperBody.add(adamsApple);
+
+  // --- Contoured Torso & Streetwear Hoodie ---
+  const torsoGroup = new THREE.Group();
+  torsoGroup.position.set(0, 1.18, 0);
+
+  // Single smooth lathe torso (chest, waist and shoulder slope in one surface)
+  const torsoProfile = [[0.0,-0.31],[0.17,-0.30],[0.215,-0.26],[0.23,-0.15],[0.235,-0.03],[0.25,0.08],[0.255,0.16],[0.235,0.23],[0.17,0.265],[0.10,0.28],[0.0,0.285]]
+    .map(p => new THREE.Vector2(Math.max(p[0], 0.0001), p[1]));
+  const chest = new THREE.Mesh(new THREE.LatheGeometry(torsoProfile, 40), MAT_HOODIE);
+  chest.scale.set(1.15, 1.0, 0.72);
+  chest.castShadow = true;
+  torsoGroup.add(chest);
+
+  // Kangaroo Front Pocket
+  const pocket = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), MAT_HOODIE);
+  pocket.position.set(0, -0.14, 0.158);
+  pocket.scale.set(0.15, 0.075, 0.03);
+  pocket.castShadow = true;
+  torsoGroup.add(pocket);
+
+  // Ribbed Hem Waistband
+  const hemRing = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.032, 12, 24), MAT_HOODIE);
+  hemRing.position.set(0, -0.29, 0);
+  hemRing.rotation.x = Math.PI / 2;
+  hemRing.scale.set(1.1, 0.7, 1.0);
+  torsoGroup.add(hemRing);
+
+
+
+  // Back Hood Drape
+  const hoodBack = new THREE.Mesh(new THREE.SphereGeometry(0.18, 18, 18, 0, Math.PI * 2, 0, Math.PI * 0.65), MAT_HOODIE);
+  hoodBack.position.set(0, 0.18, -0.15);
+  hoodBack.rotation.x = -Math.PI * 0.45;
+  hoodBack.scale.set(1.1, 0.6, 0.8);
+  torsoGroup.add(hoodBack);
+
+  // Drawstrings with Physics Swing
+  const dsGeo = new THREE.CylinderGeometry(0.007, 0.007, 0.18, 8);
+  const agletGeo = new THREE.CylinderGeometry(0.009, 0.009, 0.03, 8);
+
+  const dsL = new THREE.Group(); dsL.position.set(-0.05, 1.38, 0.175);
+  const dsLRope = new THREE.Mesh(dsGeo, MAT_DRAWSTRING); dsLRope.position.y = -0.09;
+  const dsLAglet = new THREE.Mesh(agletGeo, MAT_SILVER); dsLAglet.position.y = -0.19;
+  dsL.add(dsLRope, dsLAglet);
+
+  const dsR = new THREE.Group(); dsR.position.set(0.05, 1.38, 0.175);
+  const dsRRope = new THREE.Mesh(dsGeo, MAT_DRAWSTRING); dsRRope.position.y = -0.09;
+  const dsRAglet = new THREE.Mesh(agletGeo, MAT_SILVER); dsRAglet.position.y = -0.19;
+  dsR.add(dsRRope, dsRAglet);
+
+  upperBody.add(torsoGroup);
+  upperBody.add(dsL, dsR);
+
+  // --- FULLY ARTICULATED ANATOMICAL ARMS & 5-FINGER HANDS ---
+  function buildArm(side) {
+    const shoulder = new THREE.Group();
+    shoulder.position.set(side * 0.31, 1.41, 0);
+
+    // Deltoid Shoulder Cap
+    const deltoid = new THREE.Mesh(new THREE.SphereGeometry(0.092, 16, 16), MAT_HOODIE);
+    deltoid.scale.set(1.0, 0.88, 0.92);
+    shoulder.add(deltoid);
+
+    // Bicep / Upper Arm
+    const upperArm = new THREE.Mesh(smoothLimbGeo(0.068, 0.058, 0.34, 20), MAT_HOODIE);
+    upperArm.position.set(0, -0.16, 0);
+    upperArm.castShadow = true;
+    shoulder.add(upperArm);
+
+    // Elbow Joint
+    const elbow = new THREE.Group();
+    elbow.position.set(0, -0.32, 0);
+
+    const elbowRing = new THREE.Mesh(new THREE.TorusGeometry(0.058, 0.012, 8, 16), MAT_HOODIE);
+    elbowRing.rotation.x = Math.PI / 2;
+    elbow.add(elbowRing);
+
+    // Forearm
+    const forearm = new THREE.Mesh(smoothLimbGeo(0.058, 0.046, 0.30, 20), MAT_SKIN);
+    forearm.position.set(0, -0.14, 0);
+    forearm.castShadow = true;
+    elbow.add(forearm);
+
+    // Wrist with Hoodie Cuff Band
+    const wrist = new THREE.Group();
+    wrist.position.set(0, -0.28, 0);
+
+    const cuff = new THREE.Mesh(smoothLimbGeo(0.05, 0.048, 0.05, 18), MAT_HOODIE);
+    wrist.add(cuff);
+
+    // Smartwatch on Left Wrist
+    if (side === -1) {
+      const watchCase = new THREE.Mesh(smoothLimbGeo(0.024, 0.024, 0.016, 20), MAT_DARK_METAL);
+      watchCase.position.set(0, 0.0, 0.052);
+      watchCase.rotation.x = Math.PI / 2;
+      const watchScreen = new THREE.Mesh(new THREE.CircleGeometry(0.018, 20), new THREE.MeshBasicMaterial({ color: 0x9fd8ff }));
+      watchScreen.position.set(0, 0.0, 0.0615);
+      wrist.add(watchCase, watchScreen);
+    }
+
+    // Anatomical Palm
+    const palm = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14), MAT_SKIN);
+    palm.position.set(0, -0.04, 0);
+    palm.scale.set(0.046, 0.044, 0.019);
+    palm.castShadow = true;
+    wrist.add(palm);
+
+    // Thenar (Thumb Muscle Pad)
+    const thenar = new THREE.Mesh(new THREE.SphereGeometry(0.024, 10, 10), MAT_SKIN);
+    thenar.position.set(side * 0.032, -0.024, 0.012);
+    thenar.scale.set(1, 1.3, 0.8);
+    wrist.add(thenar);
+
+    // 5 Articulated Fingers (Proximal + Distal Knuckles + Nails)
+    const fingers = [];
+    const fingerDefs = [
+      { name: 'thumb',  x: side * 0.044, y: -0.018, z: 0.014, pLen: 0.032, dLen: 0.026, thick: 0.012, rotZ: side * 0.4 },
+      { name: 'index',  x: side * 0.028, y: -0.072, z: 0.004, pLen: 0.036, dLen: 0.028, thick: 0.011, rotZ: side * 0.05 },
+      { name: 'middle', x: side * 0.010, y: -0.076, z: 0.004, pLen: 0.040, dLen: 0.032, thick: 0.0115, rotZ: 0 },
+      { name: 'ring',   x: -side * 0.011,y: -0.072, z: 0.004, pLen: 0.036, dLen: 0.028, thick: 0.0105, rotZ: -side * 0.05 },
+      { name: 'pinky',  x: -side * 0.030,y: -0.065, z: 0.004, pLen: 0.028, dLen: 0.022, thick: 0.0095, rotZ: -side * 0.15 }
+    ];
+
+    const nailMat = new THREE.MeshStandardMaterial({ color: 0xf5ddcf, roughness: 0.25 });
+
+    fingerDefs.forEach((fd) => {
+      const baseKnuckle = new THREE.Group();
+      baseKnuckle.position.set(fd.x, fd.y, fd.z);
+      baseKnuckle.rotation.z = fd.rotZ;
+
+      const pMesh = new THREE.Mesh(smoothLimbGeo(fd.thick, fd.thick * 0.9, fd.pLen, 10), MAT_SKIN);
+      pMesh.position.set(0, -fd.pLen / 2, 0);
+      pMesh.castShadow = true;
+      baseKnuckle.add(pMesh);
+
+      const midKnuckle = new THREE.Group();
+      midKnuckle.position.set(0, -fd.pLen, 0);
+
+      const dMesh = new THREE.Mesh(smoothLimbGeo(fd.thick * 0.88, fd.thick * 0.72, fd.dLen, 10), MAT_SKIN);
+      dMesh.position.set(0, -fd.dLen / 2, 0);
+      dMesh.castShadow = true;
+      midKnuckle.add(dMesh);
+
+      // Fingernail
+      const nail = new THREE.Mesh(new THREE.PlaneGeometry(fd.thick * 0.85, fd.dLen * 0.4), nailMat);
+      nail.position.set(0, -fd.dLen * 0.5, fd.thick * 0.75);
+      midKnuckle.add(nail);
+
+      baseKnuckle.add(midKnuckle);
+      wrist.add(baseKnuckle);
+
+      fingers.push({ baseKnuckle, midKnuckle, name: fd.name });
+    });
+
+    elbow.add(wrist);
+    shoulder.add(elbow);
+
+    return { shoulder, elbow, wrist, fingers };
+  }
+
+  const armL = buildArm(-1);
+  const armR = buildArm(1);
+  upperBody.add(armL.shoulder, armR.shoulder);
+
+  // --- Contoured Denim Jeans Legs & Sculpted Modern Sneakers ---
+  function buildLeg(side) {
+    const hip = new THREE.Group();
+    hip.position.set(side * 0.145, 0.92, 0);
+
+    // Contoured Thigh
+    const upperLeg = new THREE.Mesh(smoothLimbGeo(0.105, 0.082, 0.48, 24), MAT_JEANS);
+    upperLeg.position.set(0, -0.23, 0.01);
+    upperLeg.scale.set(1.02, 1.0, 1.06);
+    upperLeg.castShadow = true;
+    hip.add(upperLeg);
+
+    // Knee Joint
+    const knee = new THREE.Group();
+    knee.position.set(0, -0.46, 0);
+
+    const kneeFold = new THREE.Mesh(new THREE.TorusGeometry(0.082, 0.014, 8, 16), MAT_JEANS);
+    kneeFold.rotation.x = Math.PI / 2;
+    knee.add(kneeFold);
+
+    // Calf & Shin
+    const lowerLeg = new THREE.Mesh(smoothLimbGeo(0.082, 0.065, 0.44, 24), MAT_JEANS);
+    lowerLeg.position.set(0, -0.21, -0.01);
+    lowerLeg.scale.set(1.0, 1.0, 1.05);
+    lowerLeg.castShadow = true;
+    knee.add(lowerLeg);
+
+    // Modern High-Performance Sneaker
+    const foot = new THREE.Group();
+    foot.position.set(0, -0.42, 0.04);
+
+    // Sculpted sneaker: smooth upper over a rounded sole
+    const shoeUpper = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), MAT_SNEAKER_BODY);
+    shoeUpper.scale.set(0.056, 0.048, 0.135);
+    shoeUpper.position.set(0, -0.005, 0.045);
+    shoeUpper.castShadow = true;
+    foot.add(shoeUpper);
+
+    const soleMid = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 12), MAT_SNEAKER_SOLE);
+    soleMid.scale.set(0.06, 0.026, 0.142);
+    soleMid.position.set(0, -0.05, 0.045);
+    foot.add(soleMid);
+
+    knee.add(foot);
+    hip.add(knee);
+
+    return { hip, knee, foot };
+  }
+
+  const legL = buildLeg(-1);
+  const legR = buildLeg(1);
+  character.add(legL.hip, legR.hip);
+
+  scene.add(character);
+
+  // ============================================================
+  // STAGE 2: HIGH-TECH WORKSTATION & DUAL-SCREEN ENVIRONMENT
+  // ============================================================
+  const deskGroup = new THREE.Group();
+
+  // Solid Walnut Standing Desk Top
+  const deskWoodMat = new THREE.MeshStandardMaterial({ color: 0x1f1812, roughness: 0.65, metalness: 0.08 });
+  const deskMetalMat = MAT_DARK_METAL;
+
+  const deskTop = new THREE.Mesh(new THREE.BoxGeometry(1.65, 0.055, 0.88), deskWoodMat);
+  deskTop.position.set(0, 0.78, -0.54);
+  deskTop.castShadow = true;
+  deskTop.receiveShadow = true;
+  deskGroup.add(deskTop);
+
+  // Matte Black Steel Frame & T-Legs
+  const legGeo = new THREE.BoxGeometry(0.045, 0.78, 0.78);
+  const deskLegL = new THREE.Mesh(legGeo, deskMetalMat); deskLegL.position.set(-0.74, 0.39, -0.54);
+  const deskLegR = new THREE.Mesh(legGeo, deskMetalMat); deskLegR.position.set(0.74, 0.39, -0.54);
+  deskGroup.add(deskLegL, deskLegR);
+
+  // Stitched Felt Desk Mat
+  const matDesk = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.006, 0.44), new THREE.MeshStandardMaterial({ color: 0x141822, roughness: 0.9 }));
+  matDesk.position.set(0, 0.81, -0.48);
+  deskGroup.add(matDesk);
+
+  // High-End Ergonomic Mesh Office Chair
+  const chairGroup = new THREE.Group();
+  chairGroup.position.set(0, 0, 0);
+
+  const chairMat = new THREE.MeshStandardMaterial({ color: 0x12151e, roughness: 0.85 });
+  const chairSeat = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 16), chairMat);
+  chairSeat.scale.set(0.29, 0.05, 0.27);
+  chairSeat.position.set(0, 0.41, -0.05);
+
+  const chairBack = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 20), chairMat);
+  chairBack.scale.set(0.26, 0.33, 0.035);
+  chairBack.position.set(0, 0.76, 0.30);
+  chairBack.rotation.x = -0.1;
+
+  const chairPost = new THREE.Mesh(smoothLimbGeo(0.028, 0.028, 0.40, 16), deskMetalMat);
+  chairPost.position.set(0, 0.2, -0.05);
+
+  for (let i = 0; i < 5; i++) {
+    const g = new THREE.Group();
+    g.position.set(0, 0, -0.05);
+    g.rotation.y = (i / 5) * Math.PI * 2;
+    const arm = new THREE.Mesh(smoothLimbGeo(0.016, 0.016, 0.30, 10), deskMetalMat);
+    arm.rotation.z = Math.PI / 2; arm.position.set(0.15, 0.06, 0);
+    const caster = new THREE.Mesh(new THREE.SphereGeometry(0.028, 12, 10), chairMat);
+    caster.position.set(0.29, 0.03, 0);
+    g.add(arm, caster);
+    chairGroup.add(g);
+  }
+  chairGroup.add(chairSeat, chairBack, chairPost);
+  deskGroup.add(chairGroup);
+
+  // MacBook Pro with Laser Keyboard & Illuminated Display
+  const laptopMat = new THREE.MeshStandardMaterial({ color: 0x909bac, roughness: 0.28, metalness: 0.88 });
+  const laptopBase = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.015, 0.30), laptopMat);
+  laptopBase.position.set(0, 0.815, -0.48);
+  deskGroup.add(laptopBase);
+
+  // Laser Keyboard Plate & Glass Trackpad
+  const kbPlate = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.004, 0.15), new THREE.MeshStandardMaterial({ color: 0x181a24, roughness: 0.95 }));
+  kbPlate.position.set(0, 0.825, -0.52);
+  const trackpad = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.003, 0.09), new THREE.MeshStandardMaterial({ color: 0x222634, roughness: 0.5 }));
+  trackpad.position.set(0, 0.824, -0.39);
+  deskGroup.add(kbPlate, trackpad);
+
+  // Angled MacBook Display Screen
+  const screenGroup = new THREE.Group();
+  screenGroup.position.set(0, 0.825, -0.62);
+  screenGroup.rotation.x = -0.32; // Lid angle
+
+  const screenLid = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.28, 0.012), laptopMat);
+  screenLid.position.set(0, 0.14, 0);
+  screenGroup.add(screenLid);
+
+  const screenDisplay = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.26), new THREE.MeshBasicMaterial({ map: codeTexture }));
+  screenDisplay.position.set(0, 0.14, 0.008);
+  screenGroup.add(screenDisplay);
+
+  deskGroup.add(screenGroup);
+
+  // 34-Inch Curved Ultrawide Display Mounted on Articulated Arm
+  const uwGroup = new THREE.Group();
+  uwGroup.position.set(0, 1.34, -0.84);
+
+  const uwArm = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.55, 12), deskMetalMat);
+  uwArm.position.set(0, -0.26, 0);
+  uwGroup.add(uwArm);
+
+  const uwBacking = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.44, 0.024), deskMetalMat);
+  uwGroup.add(uwBacking);
+
+  const uwDisplay = new THREE.Mesh(new THREE.PlaneGeometry(0.94, 0.42), new THREE.MeshBasicMaterial({ map: uwTexture }));
+  uwDisplay.position.set(0, 0, 0.014);
+  uwGroup.add(uwDisplay);
+
+  deskGroup.add(uwGroup);
+
+  // Ergonomic Wireless Gaming Mouse
+  const mouseMat = new THREE.MeshStandardMaterial({ color: 0x151822, roughness: 0.4 });
+  const mouse = new THREE.Mesh(new THREE.BoxGeometry(0.065, 0.032, 0.11), mouseMat);
+  mouse.position.set(0.28, 0.828, -0.46);
+  const mouseWheel = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.007, 0.018, 10), new THREE.MeshBasicMaterial({ color: 0x00e5ff }));
+  mouseWheel.rotation.z = Math.PI / 2;
+  mouseWheel.position.set(0.28, 0.842, -0.49);
+  deskGroup.add(mouse, mouseWheel);
+
+  // Hot Ceramic Coffee Mug with Rising Steam Particles
+  const mugMat = new THREE.MeshStandardMaterial({ color: 0xf6f7fa, roughness: 0.25 });
+  const mug = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.038, 0.095, 16), mugMat);
+  mug.position.set(0.42, 0.86, -0.42);
+  deskGroup.add(mug);
+
+  // Rising Steam Particles from Coffee
+  const STEAM_COUNT = 16;
+  const steamGeo = new THREE.SphereGeometry(0.016, 8, 8);
+  const steamMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.1 });
+  const steamPuffs = [];
+  for (let s = 0; s < STEAM_COUNT; s++) {
+    const puff = new THREE.Mesh(steamGeo, steamMat);
+    puff.position.set(0.42 + (Math.random() - 0.5) * 0.025, 0.91 + Math.random() * 0.15, -0.42 + (Math.random() - 0.5) * 0.025);
+    deskGroup.add(puff);
+    steamPuffs.push(puff);
+  }
+
+  // Desktop Studio Audio Monitor Speakers
+  function createSpeaker(side) {
+    const sp = new THREE.Group();
+    sp.position.set(side * 0.62, 0.94, -0.66);
+
+    const box = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.24, 0.16), deskMetalMat);
+    sp.add(box);
+
+    const woofer = new THREE.Mesh(new THREE.CircleGeometry(0.048, 20), new THREE.MeshStandardMaterial({ color: 0x0f1118, roughness: 0.3 }));
+    woofer.position.set(0, -0.04, 0.082);
+    sp.add(woofer);
+
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.004, 8, 24), new THREE.MeshBasicMaterial({ color: 0x00d2ff }));
+    ring.position.set(0, -0.04, 0.083);
+    sp.add(ring);
+
+    return sp;
+  }
+  deskGroup.add(createSpeaker(-1), createSpeaker(1));
+
+  // Indoor Ambient Floor
+  const indoorFloor = new THREE.Mesh(new THREE.PlaneGeometry(18, 18), new THREE.MeshStandardMaterial({ color: 0x0c0e16, roughness: 0.88 }));
+  indoorFloor.rotation.x = -Math.PI / 2;
+  indoorFloor.receiveShadow = true;
+  deskGroup.add(indoorFloor);
+
+  scene.add(deskGroup);
+
+  // ============================================================
+  // STAGE 3: HYPER-DETAILED MOTORCYCLE (NEO-RETRO CAFE RACER)
+  // ============================================================
+  const bikeGroup = new THREE.Group();
+
+  const tireMat = new THREE.MeshStandardMaterial({ color: 0x111318, roughness: 0.92 });
+  const rimMat = MAT_CHROME;
+  const hubMat = MAT_DARK_METAL;
+
+  function createDetailedBikeWheel() {
+    const wheel = new THREE.Group();
+
+    // Treaded Rubber Tire
+    const tire = new THREE.Mesh(new THREE.TorusGeometry(0.35, 0.062, 18, 36), tireMat);
+    tire.castShadow = true;
+    wheel.add(tire);
+
+    // Chrome Alloy Rim
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.022, 12, 30), rimMat);
+    wheel.add(rim);
+
+    // Center Hub
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.078, 0.078, 0.095, 18), hubMat);
+    hub.rotation.x = Math.PI / 2;
+    wheel.add(hub);
+
+    // Drilled Floating Brake Discs (Dual)
+    [-0.04, 0.04].forEach(zPos => {
+      const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.21, 0.012, 28), rimMat);
+      disc.rotation.x = Math.PI / 2;
+      disc.position.z = zPos;
+      wheel.add(disc);
+    });
+
+    // 5 Dual-Split Magnesium Spokes
+    for (let s = 0; s < 5; s++) {
+      const angle = (s / 5) * Math.PI * 2;
+      const spoke = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.25, 0.022), rimMat);
+      spoke.position.set(Math.cos(angle) * 0.14, Math.sin(angle) * 0.14, 0);
+      spoke.rotation.z = angle + Math.PI / 2;
+      wheel.add(spoke);
+    }
+
+    const outer = new THREE.Group();
+    wheel.rotation.y = Math.PI / 2; // disc in the YZ plane, axle along X
+    outer.add(wheel);
+    return outer;
+  }
+
+  const rearWheel = createDetailedBikeWheel(); rearWheel.position.set(0, 0.36, -0.68); bikeGroup.add(rearWheel);
+  const frontWheel = createDetailedBikeWheel(); frontWheel.position.set(0, 0.36, 0.76); bikeGroup.add(frontWheel);
+
+  // Red Sport Trellis Chassis & Engine Block
+  const bikePaintMat = new THREE.MeshStandardMaterial({ color: 0xff3b1d, metalness: 0.85, roughness: 0.18 });
+
+  const frameGeo = new THREE.CylinderGeometry(0.026, 0.026, 0.78, 8);
+  function addFrameBar(x, y, z, rx, rz) {
+    const bar = new THREE.Mesh(frameGeo, MAT_DARK_METAL);
+    bar.position.set(x, y, z);
+    bar.rotation.x = rx;
+    bar.rotation.z = rz;
+    bikeGroup.add(bar);
+  }
+  addFrameBar(0, 0.60, 0.12, Math.PI * 0.32, 0);
+  addFrameBar(0, 0.54, -0.22, -Math.PI * 0.26, 0);
+
+  // V-Twin Engine Block with Machined Cooling Fins
+  const engine = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.32, 0.38), MAT_DARK_METAL);
+  engine.position.set(0, 0.44, 0.02);
+  bikeGroup.add(engine);
+
+  // Chrome Cylinder Head Covers
+  const cylL = new THREE.Mesh(new THREE.CylinderGeometry(0.082, 0.082, 0.14, 16), MAT_CHROME); cylL.position.set(-0.16, 0.52, 0.06); cylL.rotation.z = Math.PI / 2.8;
+  const cylR = new THREE.Mesh(new THREE.CylinderGeometry(0.082, 0.082, 0.14, 16), MAT_CHROME); cylR.position.set(0.16, 0.52, 0.06); cylR.rotation.z = -Math.PI / 2.8;
+  bikeGroup.add(cylL, cylR);
+
+  // Dual Swept Titanium Exhaust Pipes with Heat Blue Tint
+  const exhaustMat = new THREE.MeshStandardMaterial({ color: 0x4a7eb8, metalness: 0.95, roughness: 0.15 });
+  const exhaustL = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.046, 0.92, 14), exhaustMat); exhaustL.position.set(-0.17, 0.35, -0.34); exhaustL.rotation.x = Math.PI * 0.56;
+  const exhaustR = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.046, 0.92, 14), exhaustMat); exhaustR.position.set(0.17, 0.35, -0.34); exhaustR.rotation.x = Math.PI * 0.56;
+  bikeGroup.add(exhaustL, exhaustR);
+
+  // Sculpted Fuel Tank
+  const tankGeo = new THREE.SphereGeometry(0.25, 26, 26);
+  const tank = new THREE.Mesh(tankGeo, bikePaintMat);
+  tank.scale.set(0.92, 0.78, 1.45);
+  tank.position.set(0, 0.81, 0.24);
+  tank.castShadow = true;
+  bikeGroup.add(tank);
+
+  // Chrome Aircraft Flip Fuel Cap & Racing Stripe
+  const gasCap = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.038, 0.016, 16), MAT_CHROME);
+  gasCap.position.set(0, 0.98, 0.18);
+  const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.052, 0.01, 0.64), MAT_CHROME);
+  stripe.position.set(0, 0.97, 0.24);
+  bikeGroup.add(gasCap, stripe);
+
+  // Quilted Leather Seat & Aerodynamic Rear Cowl
+  const bikeSeat = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.085, 0.46), new THREE.MeshStandardMaterial({ color: 0x14151b, roughness: 0.85 }));
+  bikeSeat.position.set(0, 0.80, -0.22);
+  bikeGroup.add(bikeSeat);
+
+  const rearCowl = new THREE.Mesh(new THREE.SphereGeometry(0.15, 18, 18), bikePaintMat);
+  rearCowl.scale.set(0.88, 0.68, 1.15);
+  rearCowl.position.set(0, 0.83, -0.50);
+  bikeGroup.add(rearCowl);
+
+  // Gold Anodized Inverted Front Forks (Ohlins style)
+  const forkGeo = new THREE.CylinderGeometry(0.024, 0.024, 0.68, 14);
+  const forkL = new THREE.Mesh(forkGeo, MAT_GOLD); forkL.position.set(-0.095, 0.57, 0.61); forkL.rotation.x = -Math.PI * 0.15;
+  const forkR = new THREE.Mesh(forkGeo, MAT_GOLD); forkR.position.set(0.095, 0.57, 0.61); forkR.rotation.x = -Math.PI * 0.15;
+  bikeGroup.add(forkL, forkR);
+
+  // Clip-On Sport Handlebars with Bar-End Mirrors
+  const handleBar = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.56, 14), MAT_DARK_METAL);
+  handleBar.position.set(0, 0.87, 0.46);
+  handleBar.rotation.z = Math.PI / 2;
+  bikeGroup.add(handleBar);
+
+  // Digital TFT Instrument Dashboard on Handlebars
+  const tftHousing = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.09, 0.02), MAT_DARK_METAL);
+  tftHousing.position.set(0, 0.92, 0.42);
+  tftHousing.rotation.x = -Math.PI * 0.22;
+  const tftDisplay = new THREE.Mesh(new THREE.PlaneGeometry(0.15, 0.082), new THREE.MeshBasicMaterial({ map: tftTexture }));
+  tftDisplay.position.set(0, 0.92, 0.432);
+  tftDisplay.rotation.x = -Math.PI * 0.22;
+  bikeGroup.add(tftHousing, tftDisplay);
+
+  // Dual Halo Ring LED Projector Headlight
+  const headlightHousing = new THREE.Mesh(new THREE.SphereGeometry(0.098, 18, 18, 0, Math.PI * 2, 0, Math.PI * 0.6), MAT_DARK_METAL);
+  headlightHousing.position.set(0, 0.74, 0.72);
+  headlightHousing.rotation.x = Math.PI * 0.5;
+
+  const haloRing = new THREE.Mesh(new THREE.TorusGeometry(0.082, 0.008, 10, 24), new THREE.MeshBasicMaterial({ color: 0xdfe8f5 }));
+  haloRing.position.set(0, 0.74, 0.76);
+
+  const headlightLens = new THREE.Mesh(new THREE.CircleGeometry(0.078, 20), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+  headlightLens.position.set(0, 0.74, 0.765);
+  bikeGroup.add(headlightHousing, haloRing, headlightLens);
+
+  // Slim Sequential Red LED Taillight Strip
+  const tailLight = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.022, 0.02), new THREE.MeshBasicMaterial({ color: 0xff1e1e }));
+  tailLight.position.set(0, 0.79, -0.64);
+  bikeGroup.add(tailLight);
+
+  scene.add(bikeGroup);
+
+  // ============================================================
+  // STAGE 3: HIGHWAY, ROAD REFLECTIONS & SPEED DYNAMICS
+  // ============================================================
+  const highwayGroup = new THREE.Group();
+
+  // Highway Asphalt
+  const roadMat = new THREE.MeshStandardMaterial({ color: 0x14161f, roughness: 0.38, metalness: 0.24 });
+  const road = new THREE.Mesh(new THREE.PlaneGeometry(8.5, 260), roadMat);
+  road.rotation.x = -Math.PI / 2;
+  road.position.set(0, -0.01, 0);
+  road.receiveShadow = true;
+  highwayGroup.add(road);
+
+  // Moving Center Dashes
+  const dashMat = new THREE.MeshBasicMaterial({ color: 0xf5f7fa });
+  const dashes = [];
+  const NUM_DASHES = 36;
+  for (let i = 0; i < NUM_DASHES; i++) {
+    const dash = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.02, 2.0), dashMat);
+    dash.position.set(0, 0.01, (i - NUM_DASHES / 2) * 5.2);
+    highwayGroup.add(dash);
+    dashes.push(dash);
+  }
+
+  // Glowing Cat-Eyes Road Markers
+  const catEyes = [];
+  const catEyeMat = new THREE.MeshBasicMaterial({ color: 0xffb84d });
+  for (let c = 0; c < 28; c++) {
+    const marker = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.025, 0.12), catEyeMat);
+    marker.position.set(3.8, 0.015, (c - 14) * 7.5);
+    highwayGroup.add(marker);
+    catEyes.push(marker);
+  }
+
+  // Modern Highway Streetlights
+  const poles = [];
+  const poleMat = MAT_DARK_METAL;
+  const lampLightMat = new THREE.MeshBasicMaterial({ color: 0xff9f43 });
+  for (let i = 0; i < 16; i++) {
+    const poleGroup = new THREE.Group();
+    const side = (i % 2 === 0) ? -1 : 1;
+
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.085, 4.8, 8), poleMat);
+    post.position.y = 2.4;
+    poleGroup.add(post);
+
+    const arm = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.06, 0.06), poleMat);
+    arm.position.set(side * 0.75, 4.6, 0);
+    poleGroup.add(arm);
+
+    const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.08, 0.18), lampLightMat);
+    lamp.position.set(side * 1.45, 4.52, 0);
+    poleGroup.add(lamp);
+
+    poleGroup.position.set(side * 4.8, 0, (i - 8) * 16);
+    highwayGroup.add(poleGroup);
+    poles.push(poleGroup);
+  }
+
+  // High-Speed Aerodynamic Wind Streaks
+  const speedLinesGeo = new THREE.BufferGeometry();
+  const SPEED_LINE_COUNT = 90;
+  const speedLinePositions = new Float32Array(SPEED_LINE_COUNT * 6);
+
+  for (let i = 0; i < SPEED_LINE_COUNT; i++) {
+    let x = (Math.random() - 0.5) * 8;
+    let y = 0.2 + Math.random() * 2.5;
+    let z = (Math.random() - 0.5) * 45;
+    let len = 1.4 + Math.random() * 3.0;
+
+    speedLinePositions[i * 6 + 0] = x;
+    speedLinePositions[i * 6 + 1] = y;
+    speedLinePositions[i * 6 + 2] = z;
+
+    speedLinePositions[i * 6 + 3] = x;
+    speedLinePositions[i * 6 + 4] = y;
+    speedLinePositions[i * 6 + 5] = z + len;
+  }
+  speedLinesGeo.setAttribute('position', new THREE.BufferAttribute(speedLinePositions, 3));
+  const speedLinesMat = new THREE.LineBasicMaterial({
+    color: 0x00e5ff,
+    transparent: true,
+    opacity: 0.5
+  });
+  const speedLines = new THREE.LineSegments(speedLinesGeo, speedLinesMat);
+  highwayGroup.add(speedLines);
+
+  scene.add(highwayGroup);
+
+  function setGroupOpacity(group, opacity) {
+    group.traverse((child) => {
+      if (child.isMesh && child.material) {
+        if (Array.isArray(child.material)) {
+          child.material.forEach(m => {
+            m.transparent = true;
+            m.opacity = opacity;
+          });
+        } else {
+          child.material.transparent = true;
+          child.material.opacity = opacity;
+        }
+        child.visible = opacity > 0.01;
+      }
+    });
+  }
+
+  // ============================================================
+  // CINEMATIC CAMERA CHOREOGRAPHY & FREE 3D ORBIT
+  // ============================================================
+  const camPath = [
+    // 0.00: Stage 1 - Home: Intimate face close-up showcasing human facial detail & eye-tracking
+    { p: 0.00, pos: [1.0, 1.38, -0.72], look: [0.0, 1.29, -0.08] },
+    // 0.22: Stage 2 - About: Workstation pull-out revealing dual displays, coding fingers & desk
+    { p: 0.22, pos: [1.22, 1.54, 1.55], look: [0.0, 1.18, -0.32] },
+    // 0.45: Stage 2 - Skills: High-angle view showcasing coding flow & ultrawide monitor
+    { p: 0.45, pos: [-1.25, 1.48, 1.45], look: [0.0, 1.15, -0.22] },
+    // 0.68: Stage 3 - Projects: Dynamic low sweeping chase angle on motorcycle
+    { p: 0.68, pos: [1.65, 1.25, 2.15], look: [0.0, 0.88, 0.2] },
+    // 1.00: Stage 3 - Contact: Badass low-slung highway cruiser perspective
+    { p: 1.00, pos: [-1.85, 1.12, 2.45], look: [0.0, 0.82, 0.28] }
+  ];
+
+  function getCameraFrame(progress) {
+    const p = clamp(progress, 0, 1);
+    let a = camPath[0], b = camPath[camPath.length - 1];
+    for (let i = 0; i < camPath.length - 1; i++) {
+      if (p >= camPath[i].p && p <= camPath[i + 1].p) {
+        a = camPath[i];
+        b = camPath[i + 1];
+        break;
+      }
+    }
+    const span = (b.p - a.p) || 1;
+    const t = smoothstep(0, 1, (p - a.p) / span);
+    return {
+      pos: [
+        lerp(a.pos[0], b.pos[0], t),
+        lerp(a.pos[1], b.pos[1], t),
+        lerp(a.pos[2], b.pos[2], t)
+      ],
+      look: [
+        lerp(a.look[0], b.look[0], t),
+        lerp(a.look[1], b.look[1], t),
+        lerp(a.look[2], b.look[2], t)
+      ]
+    };
+  }
+
+  // Interactive Free 3D Orbiting State
+  const orbit = {
+    isDragging: false,
+    startX: 0,
+    startY: 0,
+    angleX: 0,
+    angleY: 0,
+    targetAngleX: 0,
+    targetAngleY: 0,
+    lastInteraction: 0
+  };
+
+  canvas.addEventListener('mousedown', (e) => {
+    orbit.isDragging = true;
+    orbit.startX = e.clientX;
+    orbit.startY = e.clientY;
+    orbit.lastInteraction = performance.now();
+  });
+
+  window.addEventListener('mouseup', () => {
+    orbit.isDragging = false;
+  });
+
+  window.addEventListener('mousemove', (e) => {
+    if (orbit.isDragging) {
+      const dx = e.clientX - orbit.startX;
+      const dy = e.clientY - orbit.startY;
+      orbit.targetAngleY += dx * 0.006;
+      orbit.targetAngleX = clamp(orbit.targetAngleX + dy * 0.006, -0.65, 0.65);
+      orbit.startX = e.clientX;
+      orbit.startY = e.clientY;
+      orbit.lastInteraction = performance.now();
+    }
+  });
+
+  // Touch Support for Mobile
+  canvas.addEventListener('touchstart', (e) => {
+    if (e.touches && e.touches[0]) {
+      orbit.isDragging = true;
+      orbit.startX = e.touches[0].clientX;
+      orbit.startY = e.touches[0].clientY;
+      orbit.lastInteraction = performance.now();
+    }
+  }, { passive: true });
+
+  window.addEventListener('touchend', () => { orbit.isDragging = false; });
+  window.addEventListener('touchmove', (e) => {
+    if (orbit.isDragging && e.touches && e.touches[0]) {
+      const dx = e.touches[0].clientX - orbit.startX;
+      const dy = e.touches[0].clientY - orbit.startY;
+      orbit.targetAngleY += dx * 0.007;
+      orbit.targetAngleX = clamp(orbit.targetAngleX + dy * 0.007, -0.65, 0.65);
+      orbit.startX = e.touches[0].clientX;
+      orbit.startY = e.touches[0].clientY;
+      orbit.lastInteraction = performance.now();
+    }
+  }, { passive: true });
+
+  // Eye & Head Tracking State
+  const gaze = {
+    targetX: 0, targetY: 0,
+    curX: 0, curY: 0,
+    lastActive: performance.now(),
+    saccadeX: 0, saccadeY: 0,
+    nextSaccade: 0
+  };
+
+  window.addEventListener('mousemove', (e) => {
+    gaze.targetX = (e.clientX / window.innerWidth) * 2 - 1;
+    gaze.targetY = (e.clientY / window.innerHeight) * 2 - 1;
+    gaze.lastActive = performance.now();
+  }, { passive: true });
+
+  // Natural Blinking
+  const blink = {
+    blinking: false,
+    blinkStart: 0,
+    nextBlinkTime: 2.2
+  };
+
+  // Interactive Actions Triggered by User HUD Buttons
+  const actions = {
+    wave: 0,
+    coffee: 0,
+    nitro: 0
+  };
+
+  const btnWave = document.getElementById('btn-wave');
+  const btnCoffee = document.getElementById('btn-coffee');
+  const btnNitro = document.getElementById('btn-nitro');
+  const btnTheme = document.getElementById('btn-theme');
+
+  if (btnWave) {
+    btnWave.addEventListener('click', () => {
+      actions.wave = 3.5; // Wave for 3.5 seconds
+      btnWave.classList.add('active');
+      setTimeout(() => btnWave.classList.remove('active'), 3500);
+    });
+  }
+
+  if (btnCoffee) {
+    btnCoffee.addEventListener('click', () => {
+      actions.coffee = 4.0; // Coffee sip sequence for 4.0 seconds
+      btnCoffee.classList.add('active');
+      setTimeout(() => btnCoffee.classList.remove('active'), 4000);
+    });
+  }
+
+  if (btnNitro) {
+    btnNitro.addEventListener('click', () => {
+      actions.nitro = 5.0; // Nitro boost for 5.0 seconds
+      btnNitro.classList.add('active');
+      setTimeout(() => btnNitro.classList.remove('active'), 5000);
+    });
+  }
+
+  if (btnTheme) {
+    btnTheme.addEventListener('click', () => {
+      activeTheme = activeTheme === 'studio' ? 'cyberpunk' : 'studio';
+      btnTheme.classList.toggle('active', activeTheme === 'cyberpunk');
+      btnTheme.textContent = activeTheme === 'cyberpunk' ? 'Studio Night' : 'Cyberpunk';
+      const t = THEMES[activeTheme];
+      keyLight.color.setHex(t.key);
+      rimLight.color.setHex(t.rim);
+      bounceLight.color.setHex(t.accent);
+    });
+  }
+
+  // ============================================================
+  // UI PANELS & SCROLL PROGRESS MANAGEMENT
+  // ============================================================
+  const tabs = Array.from(document.querySelectorAll('#tabs a'));
+  const indicator = document.getElementById('tab-indicator');
+  const progressBar = document.getElementById('progress-bar');
+  const stages = Array.from(document.querySelectorAll('.stage'));
+  const skillTags = Array.from(document.querySelectorAll('#skill-tags .tag'));
+
+  const panels = {
+    home: document.getElementById('panel-home'),
+    about: document.getElementById('panel-about'),
+    skills: document.getElementById('panel-skills'),
+    projects: document.getElementById('panel-projects'),
+    contact: document.getElementById('panel-contact')
+  };
+
+  function getScrollProgress() {
+    const max = document.body.scrollHeight - window.innerHeight;
+    return max > 0 ? clamp(window.scrollY / max, 0, 1) : 0;
+  }
+
+  function updateTabs(p) {
+    let activeIdx = 0;
+    let minDistance = Infinity;
+    stages.forEach((s, idx) => {
+      const rect = s.getBoundingClientRect();
+      const dist = Math.abs(rect.top - window.innerHeight * 0.25);
+      if (rect.top < window.innerHeight * 0.65 && dist < minDistance) {
+        minDistance = dist;
+        activeIdx = idx;
+      }
+    });
+
+    tabs.forEach((tab, i) => tab.classList.toggle('active', i === activeIdx));
+    const currentTab = tabs[activeIdx];
+    if (currentTab && indicator) {
+      indicator.style.width = currentTab.offsetWidth + 'px';
+      indicator.style.transform = `translateX(${currentTab.offsetLeft - 6}px)`;
+    }
+  }
+
+  function setPanelVisibility(el, opacity) {
+    if (!el) return;
+    el.style.opacity = opacity;
+    el.classList.toggle('visible', opacity > 0.06);
+  }
+
+  function updatePanels(p) {
+    setPanelVisibility(panels.home, rangeOpacity(p, 0.00, 0.00, 0.12, 0.20));
+    setPanelVisibility(panels.about, rangeOpacity(p, 0.15, 0.24, 0.35, 0.44));
+    setPanelVisibility(panels.skills, rangeOpacity(p, 0.36, 0.45, 0.54, 0.60));
+    setPanelVisibility(panels.projects, rangeOpacity(p, 0.56, 0.64, 0.76, 0.82));
+    setPanelVisibility(panels.contact, rangeOpacity(p, 0.78, 0.86, 1.00, 1.00));
+
+    const skillsVisible = rangeOpacity(p, 0.36, 0.46, 0.54, 0.60) > 0.25;
+    skillTags.forEach((tag, idx) => {
+      setTimeout(() => tag.classList.toggle('visible', skillsVisible), idx * 35);
+    });
+  }
+
+  let scrollProgress = 0;
+  function handleScroll() {
+    scrollProgress = getScrollProgress();
+    progressBar.style.width = (scrollProgress * 100) + '%';
+    updateTabs(scrollProgress);
+    updatePanels(scrollProgress);
+  }
+
+  window.addEventListener('scroll', handleScroll, { passive: true });
+
+  tabs.forEach(tab => {
+    tab.addEventListener('click', (e) => {
+      e.preventDefault();
+      const targetId = tab.getAttribute('href');
+      const targetEl = document.querySelector(targetId);
+      if (targetEl) targetEl.scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+
+  // ============================================================
+  // MAIN ANIMATION RENDER LOOP (60+ FPS)
+  // ============================================================
+  const clock = new THREE.Clock();
+
+  let speedSmooth = 115, wheelAngle = 0, roadDist = 0;
+
+  function animate() {
+    requestAnimationFrame(animate);
+
+    const delta = clock.getDelta();
+    const elapsed = clock.getElapsedTime();
+    const p = scrollProgress;
+
+    // Tick active action timers
+    if (actions.wave > 0) actions.wave -= delta;
+    if (actions.coffee > 0) actions.coffee -= delta;
+    if (actions.nitro > 0) actions.nitro -= delta;
+
+    // --- 1. Camera Positioning & Smooth 3D Orbit ---
+    const camFrame = getCameraFrame(p);
+
+    // Gently return orbit to 0 when user is not actively dragging
+    if (!orbit.isDragging && (performance.now() - orbit.lastInteraction > 1600)) {
+      orbit.targetAngleX = lerp(orbit.targetAngleX, 0, 0.05);
+      orbit.targetAngleY = lerp(orbit.targetAngleY, 0, 0.05);
+    }
+    orbit.angleX = lerp(orbit.angleX, orbit.targetAngleX, 0.12);
+    orbit.angleY = lerp(orbit.angleY, orbit.targetAngleY, 0.12);
+
+    // Calculate base spherical camera offset
+    const camBasePos = new THREE.Vector3(camFrame.pos[0], camFrame.pos[1], camFrame.pos[2]);
+    const camLookAt = new THREE.Vector3(camFrame.look[0], camFrame.look[1], camFrame.look[2]);
+
+    const camOffset = camBasePos.clone().sub(camLookAt);
+    const radius = camOffset.length();
+
+    // Rotate around target
+    const currentRotY = Math.atan2(camOffset.x, camOffset.z) + orbit.angleY;
+    const currentRotX = clamp(Math.asin(camOffset.y / radius) + orbit.angleX, -0.6, 0.85);
+
+    camera.position.x = camLookAt.x + radius * Math.cos(currentRotX) * Math.sin(currentRotY);
+    camera.position.y = camLookAt.y + radius * Math.sin(currentRotX);
+    camera.position.z = camLookAt.z + radius * Math.cos(currentRotX) * Math.cos(currentRotY);
+    camera.lookAt(camLookAt);
+
+    // Dynamic FOV Warp during Nitro
+    const nitroActive = actions.nitro > 0;
+    camera.fov = lerp(camera.fov, nitroActive ? 46 : 42, 0.08);
+    camera.updateProjectionMatrix();
+
+    // --- 2. Stage Blends (0 = Desk/Home, 1 = Motorcycle Ride) ---
+    const bikeBlend = smoothstep(0.52, 0.66, p);
+    const deskBlend = 1.0 - bikeBlend;
+
+    // --- 3. LIFELIKE ORGANIC BREATHING SYSTEM ---
+    const breath = Math.sin(elapsed * 1.85);
+    torsoGroup.scale.set(1.0 + breath * 0.015, 1.0 + breath * 0.008, 1.0 + breath * 0.022);
+    armL.shoulder.position.y = 1.41 + breath * 0.008;
+    armR.shoulder.position.y = 1.41 + breath * 0.008;
+    headGroup.position.y = 1.62 + breath * 0.005;
+
+    // --- 4. MICRO-SACCADIC EYE TRACKING & BLINKING ---
+    if (elapsed > gaze.nextSaccade) {
+      gaze.saccadeX = (Math.random() - 0.5) * 0.06;
+      gaze.saccadeY = (Math.random() - 0.5) * 0.045;
+      gaze.nextSaccade = elapsed + 0.3 + Math.random() * 0.5;
+    }
+
+    const timeSinceInput = performance.now() - gaze.lastActive;
+    let targetLookX = gaze.targetX + gaze.saccadeX;
+    let targetLookY = gaze.targetY + gaze.saccadeY;
+
+    if (timeSinceInput > 2500) {
+      targetLookX = Math.sin(elapsed * 0.65) * 0.5 + gaze.saccadeX;
+      targetLookY = Math.sin(elapsed * 0.38 + 1.2) * 0.35 + gaze.saccadeY;
+    }
+
+    gaze.curX = lerp(gaze.curX, targetLookX, 0.14);
+    gaze.curY = lerp(gaze.curY, targetLookY, 0.14);
+
+    const pupilSpreadX = 0.016;
+    const pupilSpreadY = 0.012;
+    [eyeL, eyeR].forEach(eye => {
+      eye.eyeBall.position.x = gaze.curX * pupilSpreadX;
+      eye.eyeBall.position.y = -gaze.curY * pupilSpreadY;
+    });
+
+    if (!blink.blinking && elapsed > blink.nextBlinkTime) {
+      blink.blinking = true;
+      blink.blinkStart = elapsed;
+    }
+    if (blink.blinking) {
+      const bProgress = (elapsed - blink.blinkStart) / 0.13;
+      if (bProgress < 1.0) {
+        const lidAngle = Math.sin(bProgress * Math.PI) * (Math.PI * 0.52);
+        eyeL.lidTop.rotation.x = -Math.PI * 0.5 + lidAngle;
+        eyeR.lidTop.rotation.x = -Math.PI * 0.5 + lidAngle;
+        const browTwitch = Math.sin(bProgress * Math.PI) * 0.008;
+        browL.position.y = 0.068 - browTwitch;
+        browR.position.y = 0.068 - browTwitch;
+      } else {
+        blink.blinking = false;
+        eyeL.lidTop.rotation.x = -Math.PI * 0.5;
+        eyeR.lidTop.rotation.x = -Math.PI * 0.5;
+        browL.position.y = 0.068;
+        browR.position.y = 0.068;
+        blink.nextBlinkTime = elapsed + 2.5 + Math.random() * 3.5;
+      }
+    }
+
+    // Head tilt & scanning
+    const codeScanX = Math.sin(elapsed * 2.2) * 0.038 * deskBlend;
+    const codeScanY = Math.sin(elapsed * 1.1) * 0.018 * deskBlend;
+
+    headGroup.rotation.x = -gaze.curY * 0.11 + Math.sin(elapsed * 1.4) * 0.018 + codeScanY;
+    headGroup.rotation.y = gaze.curX * 0.18 + Math.sin(elapsed * 0.75) * 0.02 + codeScanX;
+    headGroup.rotation.z = -gaze.curX * 0.04;
+
+    // --- 5. WORKSTATION MULTI-PHASE ACTIVITY SYSTEM ---
+    // Update live animated textures
+    renderCodeScreen(elapsed);
+    renderUltrawideMonitor(elapsed);
+
+    // Activity cycle: Typing (0..0.45) -> Mouse Nav (0.45..0.7) -> Pondering (0.7..0.88) -> Coffee Sip (0.88..1.0)
+    const workCycle = (elapsed * 0.18) % 1.0;
+    const isCoffeeTriggered = actions.coffee > 0 || (workCycle >= 0.88 && deskBlend > 0.5);
+    const isPondering = !isCoffeeTriggered && (workCycle >= 0.70 && workCycle < 0.88 && deskBlend > 0.5);
+    const isMouseNav = !isCoffeeTriggered && !isPondering && (workCycle >= 0.45 && workCycle < 0.70 && deskBlend > 0.5);
+    const isTyping = !isCoffeeTriggered && !isPondering && !isMouseNav && (deskBlend > 0.1);
+
+    const sitHipX = -1.40;
+    const sitKneeX = 1.40;
+
+    const deskShoulderX = -0.574;
+    const deskElbowX = -1.423;
+    const deskWristX = 0.547;
+
+    const typeSpeed = elapsed * 16.0;
+
+    // Animate typing fingers
+    [armL, armR].forEach((arm, armIdx) => {
+      const handOffset = armIdx * Math.PI * 0.85;
+      arm.fingers.forEach((f, fIdx) => {
+        if (isTyping) {
+          const fPhase = typeSpeed + fIdx * 1.85 + handOffset;
+          const tap = Math.max(0, Math.sin(fPhase));
+          f.baseKnuckle.rotation.x = tap * 0.42;
+          f.midKnuckle.rotation.x = tap * 0.62;
+        } else if (isMouseNav && armIdx === 0) {
+          // Right hand on mouse
+          f.baseKnuckle.rotation.x = 0.28;
+          f.midKnuckle.rotation.x = 0.42;
+          if (f.name === 'index') {
+            // Mouse clicking!
+            const click = Math.max(0, Math.sin(elapsed * 8.0));
+            f.baseKnuckle.rotation.x = 0.28 + click * 0.22;
+          }
+        } else {
+          f.baseKnuckle.rotation.x = lerp(f.baseKnuckle.rotation.x, 0.14, 0.1);
+          f.midKnuckle.rotation.x = lerp(f.midKnuckle.rotation.x, 0.22, 0.1);
+        }
+      });
+
+      const wristBounce = isTyping ? Math.sin(typeSpeed * 0.5 + handOffset) * 0.035 : 0;
+      arm.bounce = wristBounce;
+      arm.wrist.rotation.y = armIdx === 0 ? 0.2 : -0.2;
+    });
+
+    if (isPondering) {
+      chairGroup.rotation.y = Math.sin(elapsed * 1.2) * 0.12;
+    } else {
+      chairGroup.rotation.y = lerp(chairGroup.rotation.y, 0, 0.08);
+    }
+
+    // Dynamic Steam Puffs
+    steamPuffs.forEach((puff, idx) => {
+      puff.position.y += delta * 0.12;
+      puff.scale.addScalar(delta * 0.15);
+      if (puff.position.y > 1.15) {
+        puff.position.y = 0.90;
+        puff.scale.set(1, 1, 1);
+      }
+    });
+
+    laptopGlowLight.intensity = (2.4 + (isTyping ? Math.sin(elapsed * 26.0) * 0.28 : 0.0)) * deskBlend;
+    monitorBacklight.intensity = 1.8 * deskBlend;
+
+    // --- 6. STAGE 3: HIGHWAY MOTORCYCLE KINEMATICS & CORNERING ---
+    const baseSpeed = nitroActive ? 185 : (115 + Math.sin(elapsed * 0.5) * 12);
+    renderBikeTFT(baseSpeed, nitroActive);
+
+    const bikeLeanShoulderX = -1.24;
+    const bikeLeanElbowX = 0.70;
+
+    const bikeHipX = -1.18;
+    const bikeKneeX = 1.85;
+
+    // Engine RPM Buzz & Road Shock absorption
+    const engineBuzz = Math.sin(elapsed * 48.0) * (nitroActive ? 0.006 : 0.003) * bikeBlend;
+    const roadShock = (Math.sin(elapsed * 24.0) * 0.007 + Math.sin(elapsed * 16.0) * 0.005) * bikeBlend;
+    const roadBump = engineBuzz + roadShock;
+
+    // Cornering Physics: Highway leans into gentle sweeping curves
+    const corneringCurve = Math.sin(elapsed * 0.85);
+    const bikeRoll = corneringCurve * 0.16 * bikeBlend;
+    const riderCounterLean = -corneringCurve * 0.08 * bikeBlend;
+
+    bikeGroup.rotation.z = -bikeRoll;
+    bikeGroup.rotation.y = corneringCurve * 0.12;
+    bikeGroup.position.y = roadBump;
+
+    // Volumetric Headlight Cone follows bike roll
+    beamCone.visible = bikeBlend > 0.02;
+    beamCone.material.opacity = (nitroActive ? 0.12 : 0.06) * bikeBlend;
+    beamCone.position.set(bikeGroup.position.x, 0.65 + roadBump, 3.2);
+    beamCone.rotation.z = -bikeRoll;
+
+    // Arm poses: smoothed toward a target per activity (desk typing, drinking, thinking, waving, riding)
+    const deskPose = { sx: deskShoulderX, sz: 0, ex: deskElbowX, wx: deskWristX };
+    const bikePose = { sx: -0.777, sz: 0, ex: -1.218, wx: 0.2 };
+    [armL, armR].forEach((arm, idx) => {
+      if (!arm.pose) arm.pose = { ...deskPose };
+      let tgt = {
+        sx: lerp(deskPose.sx, bikePose.sx, bikeBlend), sz: 0,
+        ex: lerp(deskPose.ex, bikePose.ex, bikeBlend), wx: lerp(deskPose.wx, bikePose.wx, bikeBlend)
+      };
+      if (idx === 0 && deskBlend > 0.5) {
+        if (actions.wave > 0) tgt = { sx: -2.0, sz: -0.3, ex: -0.5, wx: 0 };
+        else if (isCoffeeTriggered) tgt = { sx: -0.9, sz: 0, ex: -1.9, wx: 0.25 };
+        else if (isPondering) tgt = { sx: -0.75, sz: 0, ex: -2.1, wx: 0.1 };
+      }
+      const k = 0.09;
+      arm.pose.sx = lerp(arm.pose.sx, tgt.sx, k);
+      arm.pose.sz = lerp(arm.pose.sz, tgt.sz, k);
+      arm.pose.ex = lerp(arm.pose.ex, tgt.ex, k);
+      arm.pose.wx = lerp(arm.pose.wx, tgt.wx, k);
+      arm.shoulder.rotation.x = arm.pose.sx;
+      arm.shoulder.rotation.z = arm.pose.sz;
+      arm.elbow.rotation.x = arm.pose.ex;
+      arm.wrist.rotation.x = arm.pose.wx + (arm.bounce || 0) * (idx === 0 && actions.wave > 0 ? 0 : 1);
+    });
+    armL.wrist.rotation.z = actions.wave > 0 ? Math.sin(elapsed * 8.0) * 0.3 : lerp(armL.wrist.rotation.z, 0, 0.1);
+
+    // Mug follows the drinking hand, otherwise rests on the desk
+    {
+      const mugTarget = new THREE.Vector3(0.42, 0.86, -0.42);
+      if (isCoffeeTriggered && deskBlend > 0.5) {
+        character.updateMatrixWorld(true);
+        armL.wrist.getWorldPosition(mugTarget);
+        mugTarget.y += 0.02;
+      }
+      mug.position.lerp(mugTarget, 0.12);
+    }
+
+    // Lean forward at the hips on the bike
+    upperPivot.rotation.x = lerp(0.10, 0.65, bikeBlend) + breath * 0.006;
+
+    // Tight handlebar grip on motorcycle
+    if (bikeBlend > 0.05) {
+      [armL, armR].forEach((arm) => {
+        arm.fingers.forEach((f) => {
+          f.baseKnuckle.rotation.x = lerp(f.baseKnuckle.rotation.x, 0.75, bikeBlend);
+          f.midKnuckle.rotation.x = lerp(f.midKnuckle.rotation.x, 1.18, bikeBlend);
+        });
+      });
+    }
+
+    legL.hip.rotation.x = lerp(sitHipX, bikeHipX, bikeBlend);
+    legL.knee.rotation.x = lerp(sitKneeX, bikeKneeX, bikeBlend);
+    legR.hip.rotation.x = lerp(sitHipX, bikeHipX, bikeBlend);
+    legR.knee.rotation.x = lerp(sitKneeX, bikeKneeX, bikeBlend);
+
+    // Drawstrings whipping in turbulent wind
+    const windSpeed = nitroActive ? 42.0 : 24.0;
+    const windWave1 = Math.sin(elapsed * windSpeed) * (0.24 + (nitroActive ? 0.2 : 0)) * bikeBlend;
+    const windWave2 = Math.cos(elapsed * (windSpeed + 4.0) + 0.6) * (0.26 + (nitroActive ? 0.2 : 0)) * bikeBlend;
+    dsL.rotation.x = windWave1;
+    dsL.rotation.z = windWave1 * 0.3;
+    dsR.rotation.x = windWave2;
+    dsR.rotation.z = -windWave2 * 0.3;
+
+    character.position.y = lerp(-0.33, 0.03 + roadBump, bikeBlend);
+    character.position.z = lerp(-0.05, -0.2, bikeBlend);
+    character.rotation.y = lerp(Math.PI, 0, bikeBlend) + chairGroup.rotation.y * deskBlend; // faces the screens at the desk
+    character.rotation.z = riderCounterLean;
+
+    // Wheel spin speed
+    const dt = Math.min(delta, 0.05);
+    speedSmooth = lerp(speedSmooth, baseSpeed, 1 - Math.exp(-dt * 3.0));
+    wheelAngle += speedSmooth * 0.12 * dt;          // constant, forward rolling (top of tyre moves toward +Z)
+    rearWheel.rotation.x = wheelAngle;
+    frontWheel.rotation.x = wheelAngle;
+    roadDist += speedSmooth * 0.18 * dt * bikeBlend;
+
+    // Highway movement
+    const highwayTravel = roadDist + (p * 50.0);
+    dashes.forEach((d, i) => {
+      d.position.z = (((i - NUM_DASHES / 2) * 5.2 - highwayTravel) % 180) + 90;
+    });
+
+    catEyes.forEach((ce, i) => {
+      ce.position.z = (((i - 14) * 7.5 - highwayTravel) % 200) + 100;
+    });
+
+    poles.forEach((pole, i) => {
+      pole.position.z = (((i - 8) * 16.0 - highwayTravel) % 240) + 120;
+    });
+
+    // Speed Lines Motion
+    const speedPos = speedLinesGeo.attributes.position.array;
+    const speedMultiplier = nitroActive ? 3.5 : (0.2 + bikeBlend * 1.8);
+    for (let i = 0; i < SPEED_LINE_COUNT; i++) {
+      let idx = i * 6 + 2;
+      speedPos[idx] -= (1.6 + Math.random() * 0.6) * speedMultiplier;
+      speedPos[idx + 3] = speedPos[idx] + (nitroActive ? 4.5 : 2.5);
+      if (speedPos[idx] < -25) {
+        speedPos[idx] = 45 + Math.random() * 12;
+        speedPos[idx + 3] = speedPos[idx] + (nitroActive ? 4.5 : 2.5);
+      }
+    }
+    speedLinesGeo.attributes.position.needsUpdate = true;
+    speedLinesMat.opacity = (nitroActive ? 0.4 : 0.2) * bikeBlend;
+
+    // Crossfades & Lighting transitions
+    setGroupOpacity(deskGroup, deskBlend);
+    setGroupOpacity(bikeGroup, bikeBlend);
+    setGroupOpacity(highwayGroup, bikeBlend);
+
+    headlightBeam.intensity = (nitroActive ? 5.0 : 3.6) * bikeBlend;
+    taillightGlow.intensity = 2.0 * bikeBlend;
+
+    const t = THEMES[activeTheme];
+    const curBg = t.indoor.clone().lerp(t.outdoor, bikeBlend);
+    scene.background.copy(curBg);
+    scene.fog.color.copy(curBg);
+
+    renderer.render(scene, camera);
+  }
+
+  handleScroll();
+  requestAnimationFrame(animate);
+})();
+
+</script>
+</body>
+</html>
